@@ -7,7 +7,7 @@ Protótipo funcional de **"Relatório por conversa, com prévia verificável"** 
 - A pessoa descreve o relatório. Um **agente simulado e determinístico** propõe a consulta em blocos de negócio, cada um com motivo e grau de confiança. A pessoa aceita, edita ou remove cada bloco (inclusive sem IA, por um editor manual que só lista campos permitidos) e vê uma **prévia** com totais.
 - **Segurança no desenho:** o agente recebe só o esquema permitido à persona, nunca dados. Campos restritos viram blocos bloqueados, com "Solicitar acesso". O SQL é sempre um `SELECT` validado. Salvar, sobrescrever e publicar são decisões humanas, com análise de impacto, confirmação forte, Desfazer e auditoria.
 - **Três personas** (Ana, Carlos, Júlia) demonstram permissões diferentes. Há histórico de versões com restauração, painel de auditoria filtrável e página de design system.
-- **Qualidade:** 99 testes passando; build sem erros nem avisos de TypeScript; lint (oxlint) sem avisos; contraste AA verificado nos pares de cor principais.
+- **Qualidade:** 105 testes passando; build sem erros nem avisos de TypeScript; lint (oxlint) sem avisos; contraste AA verificado nos pares de cor principais.
 - **Documentação:** README, discovery, decisões (8 ADRs), contrato JSON do agente e template de uso de IA.
 
 ## 2. Ambiente (versões efetivamente instaladas)
@@ -80,13 +80,13 @@ Verificação visual: `vite preview` + capturas de tela com o Chrome local em mo
 └── src/
     ├── main.tsx / index.css       entrada; importa Tailwind e tokens; foco visível global
     ├── App.tsx                    shell: navegação, persona, controles de demo, confirmação de descarte
-    ├── App.test.tsx               integração: lista, busca vazia, caminho feliz, salvar+desfazer, descarte
+    ├── App.test.tsx               integração: lista, busca vazia, caminho feliz, salvar+desfazer, descarte, nome
     ├── test/setup.ts              jest-dom + cleanup
     ├── design-system/
     │   ├── tokens.css             cores semânticas, tipografia, espaçamento 4px, raios, sombras
     │   ├── index.ts               exportações públicas
     │   └── components/
-    │       ├── Button.tsx         variantes (primary/secondary/ghost/danger/ai), loading, disabledReason
+    │       ├── Button.tsx         variantes (primary/secondary/ghost/danger/ai), loading, disabledReason, wrap
     │       ├── IconButton.tsx     botão só com ícone, nome acessível obrigatório
     │       ├── Input.tsx          Input, Textarea, Select, Checkbox
     │       ├── Field.tsx          rótulo + dica + erro ligados por id/aria-describedby
@@ -127,7 +127,8 @@ Verificação visual: `vite preview` + capturas de tela com o Chrome local em mo
     │   ├── store.ts               reducer global (persona, dados, auditoria, pilha de desfazer) + useApp
     │   ├── AppProvider.tsx        provider com commit/undo/log
     │   ├── operations.ts          criar, versionar (fork/overwrite), publicar, restaurar
-    │   ├── builder.ts             reducer do construtor (conversa, rascunho, diff, histórico)
+    │   ├── builder.ts             reducer do construtor (conversa, rascunho, diff, histórico, nome)
+    │   ├── builder.test.ts        nome sugerido × nome definido pela pessoa
     │   ├── audit.ts               rótulos e criação de eventos
     │   └── operations.test.ts     operações + desfazer
     └── features/
@@ -164,29 +165,29 @@ Verificação visual: `vite preview` + capturas de tela com o Chrome local em mo
 | README                    | ✅  | `README.md` (com `[LINK DO VÍDEO]`)                                                                                                                                                                                                                                                        |
 | Discovery                 | ✅  | `docs/discovery.md`                                                                                                                                                                                                                                                                        |
 | Decisões                  | ✅  | `docs/decisoes.md` (8 ADRs)                                                                                                                                                                                                                                                                |
-| Uso de IA                 | ✅  | Seção no README + `docs/uso-de-ia.md` com `[PREENCHER]`                                                                                                                                                                                                                                    |
-| Testes                    | ✅  | 99 testes em 11 arquivos                                                                                                                                                                                                                                                                   |
+| Uso de IA                 | ✅  | Seção no README + `docs/uso-de-ia.md`, preenchidos (ver item 12)                                                                                                                                                                                                                           |
+| Testes                    | ✅  | 105 testes em 12 arquivos                                                                                                                                                                                                                                                                  |
 
 ## 6. Resultado dos testes e do build
 
 ```
 npm test
- Test Files  11 passed (11)
-      Tests  99 passed (99)
+ Test Files  12 passed (12)
+      Tests  105 passed (105)
    Duration  ~16s
 
 npm run build   (tsc -b && vite build)
 ✓ 2258 modules transformed.
 dist/index.html                   0.49 kB │ gzip:   0.33 kB
-dist/assets/index-*.css          26.89 kB │ gzip:   6.26 kB
-dist/assets/index-*.js          386.00 kB │ gzip: 119.34 kB
+dist/assets/index-*.css          27.08 kB │ gzip:   6.28 kB
+dist/assets/index-*.js          386.97 kB │ gzip: 119.65 kB
 ✓ built in ~0.9s          (0 erros, 0 avisos de TypeScript)
 
 npm run lint    (oxlint)  → sem avisos
 npx prettier --check .    → todos os arquivos formatados
 ```
 
-Distribuição: permissões 23 · SQL 6 · execução 8 · impacto 4 · dados 6 · agente 29 · operações/reducer 8 · Toast 2 · revisão 5 · confirmação 2 · integração 6. Os volumes exatos dos dados fictícios são conferidos em `fixtures.test.ts`.
+Distribuição: permissões 23 · SQL 6 · execução 8 · impacto 4 · dados 6 · agente 29 · operações/reducer 8 · nome no construtor 5 · Toast 2 · revisão 5 · confirmação 2 · integração 7. Os volumes exatos dos dados fictícios são conferidos em `fixtures.test.ts`.
 
 ## 7. Roteiro do vídeo (até 10 min)
 
@@ -231,7 +232,7 @@ Versão enxuta para a gravação. O roteiro de demonstração completo, passo a 
 - **Verificação visual** feita por capturas em 1440 px e 390 px no Chrome. Não testei Firefox nem Safari.
 - **No jsdom**, o botão de navegação "Relatórios" tem nome acessível duplicado, porque o jsdom não aplica as classes responsivas que escondem um dos rótulos. Nos navegadores só um rótulo fica ativo por vez.
 - **Datas relativas** usam a referência fixa de 01/12/2026, não a data real.
-- **Bundle de 386 kB** (119 kB gzip), sem divisão de código.
+- **Bundle de 387 kB** (120 kB gzip), sem divisão de código.
 
 ## 10. Próximos passos (priorizados)
 
@@ -248,6 +249,11 @@ Versão enxuta para a gravação. O roteiro de demonstração completo, passo a 
 ## 11. Commits
 
 ```
+13c21cb Preenche a seção Como usei IA no README e em docs/uso-de-ia.md
+60bf3de Roteiro do vídeo enxuto (6 blocos) no relatório; roteiro completo segue no README
+439406e Corrige botões de opção do chat que estouravam o balão: Button ganha modo wrap
+0066450 Corrige nome do relatório: acompanha propostas novas sem sobrescrever nome editado pela pessoa
+28d2841 Relatório final de implementação
 06b94f9 Prevenção de erro: confirma antes de descartar rascunho; tooltips de ícone sem anúncio duplicado
 d3bec23 Documentação: README, discovery, decisões (ADR), contrato do agente e template de uso de IA
 aa9cc86 Ajusta rótulos de origem dos blocos (salvo, definido por você, sugerido pela IA)
@@ -263,4 +269,15 @@ dbbf902 Design system: componentes acessíveis (botões, campos, chip, diálogo,
 50839b7 Configura projeto: Vite + React + TS, Tailwind v4, Vitest e tokens do design system
 ```
 
-Mais o commit que adiciona este relatório. Nenhum repositório remoto foi criado e nada foi enviado: o push fica com você.
+Mais o commit que adiciona a seção 12. Nenhum repositório remoto foi criado e nada foi enviado: o push fica com você.
+
+## 12. Correções pós-revisão
+
+Problemas encontrados na revisão do candidato (testando o fluxo no navegador e planejando a gravação), corrigidos depois da entrega inicial.
+
+| #   | Correção                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Commit    |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| 1   | **Nome do relatório preso à primeira sugestão.** `builder.ts` usava `state.name \|\| suggestedName`. Agora há `nameEditedByUser`: proposta nova (`mode: 'new'`) troca o nome só se a pessoa não o definiu; refinamento nunca troca; abrir um relatório existente ou salvar conta como nome definido; renomear é uma ação própria (`rename`); o Desfazer de "a nova proposta substituiu a anterior" restaura rascunho **e** nome (`restore_proposal`). 5 testes no reducer + 1 de integração.                                                    | `0066450` |
+| 2   | **Botões de opção estourando o balão do chat.** Causa: `Button` com `whitespace-nowrap`/`shrink-0` e altura fixa. O `Button` ganhou a prop `wrap` (quebra de linha, `max-w-full`, altura mínima em vez de fixa), usada nas opções de `question`, `refusal` e `not_understood`. Os demais botões não mudam (altura separada do tamanho para não emitir `h-8` e `h-auto` juntos). Verificado com capturas antes/depois em 1440 e 390 px e medição automática (nenhum botão passa da área interna do balão); exemplo novo na página Design system. | `439406e` |
+| 3   | **Roteiro do vídeo** reduzido de 17 passos para 6 blocos (seção 7). O roteiro completo continua no README.                                                                                                                                                                                                                                                                                                                                                                                                                                      | `60bf3de` |
+| 4   | **Seção "Como usei IA"** preenchida no README e em `docs/uso-de-ia.md`, sem nenhum marcador de preenchimento restante.                                                                                                                                                                                                                                                                                                                                                                                                                                      | `13c21cb` |
