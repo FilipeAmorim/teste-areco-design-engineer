@@ -81,12 +81,15 @@ export function BuilderProvider({
         setFailArmed(false)
       }
       const before = stateRef.current.draft
+      const nameBefore = stateRef.current.name
+      const nameEditedBefore = stateRef.current.nameEditedByUser
       try {
         const res = await mockAgent.propose(text, user, isDraftEmpty(before) ? null : before, agent)
         const id = createId('m')
         if (res.kind === 'proposal') {
           dispatch({
             type: 'agent_proposal',
+            mode: res.mode,
             message: { id, role: 'agent', text: res.message, kind: 'proposal' },
             draft: res.draft,
             diff: res.diff ?? null,
@@ -109,7 +112,12 @@ export function BuilderProvider({
               action: {
                 label: 'Desfazer',
                 onClick: () => {
-                  dispatch({ type: 'set_draft', draft: before })
+                  dispatch({
+                    type: 'restore_proposal',
+                    draft: before,
+                    name: nameBefore,
+                    nameEditedByUser: nameEditedBefore,
+                  })
                   log('desfazer', 'Voltou para a proposta anterior no construtor.')
                 },
               },
@@ -249,6 +257,7 @@ export function BuilderProvider({
       saveBlock,
       setLimit,
       requestAccess,
+      rename: (name) => dispatch({ type: 'rename', name }),
       setMeta: (meta) => dispatch({ type: 'set_meta', ...meta }),
       clearDiff: () => dispatch({ type: 'clear_diff' }),
       markSaved: (args) => dispatch({ type: 'saved', ...args }),

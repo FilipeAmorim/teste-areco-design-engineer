@@ -51,7 +51,7 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
           <input
             id="report-name"
             value={state.name}
-            onChange={(e) => builder.setMeta({ name: e.target.value })}
+            onChange={(e) => builder.rename(e.target.value)}
             placeholder="Relatório sem nome"
             className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-semibold text-text placeholder:text-muted hover:border-border focus-visible:border-primary"
           />

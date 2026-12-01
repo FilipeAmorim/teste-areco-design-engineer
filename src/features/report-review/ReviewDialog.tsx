@@ -50,6 +50,7 @@ export function ReviewDialog({ open, onClose }: { open: boolean; onClose: () => 
       baseDraft: b.baseDraft,
       createdWithAi: b.createdWithAi,
       name: b.name,
+      nameEditedByUser: b.nameEditedByUser,
       description: b.description,
       module: b.module,
     }

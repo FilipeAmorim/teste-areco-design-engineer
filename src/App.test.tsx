@@ -72,6 +72,28 @@ describe('App', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
+  it('o nome acompanha uma proposta nova e o Desfazer restaura o nome anterior', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Novo relatório com assistente' }))
+    await user.click(
+      screen.getByRole('button', { name: /Pedidos em aberto por cliente com entrega este mês/ }),
+    )
+    await screen.findByText(/Montei uma consulta/, {}, { timeout: 3000 })
+    const title = screen.getByLabelText('Nome do relatório')
+    expect(title).toHaveValue('Pedidos em aberto por cliente — entrega este mês')
+
+    await user.type(
+      screen.getByLabelText('Descreva o relatório'),
+      'vendas por vendedor com comissão{Enter}',
+    )
+    await screen.findByText(/Montei o total vendido por vendedor/, {}, { timeout: 3000 })
+    expect(title).toHaveValue('Vendas por vendedor com comissão')
+
+    await user.click(screen.getByRole('button', { name: /Desfazer/ }))
+    expect(title).toHaveValue('Pedidos em aberto por cliente — entrega este mês')
+  })
+
   it('trocar para Júlia mostra todos os relatórios', async () => {
     const user = userEvent.setup()
     render(<App />)

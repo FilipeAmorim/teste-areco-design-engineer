@@ -56,6 +56,7 @@ export function VersionHistoryDialog({
       draft: builder.state.draft,
       baseDraft: builder.state.baseDraft,
       name: builder.state.name,
+      nameEditedByUser: builder.state.nameEditedByUser,
       description: builder.state.description,
       module: builder.state.module,
     }

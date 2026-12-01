@@ -14,7 +14,9 @@ export interface BuilderApi {
   saveBlock: (block: Block, mode: 'edit' | 'add') => void
   setLimit: (limit: number | null) => void
   requestAccess: (block: Block) => void
-  setMeta: (meta: { name?: string; description?: string; module?: string }) => void
+  /** A pessoa renomeou o relatório: a IA não troca mais o nome. */
+  rename: (name: string) => void
+  setMeta: (meta: { description?: string; module?: string }) => void
   clearDiff: () => void
   /** Chamado após salvar/restaurar para sincronizar o construtor. */
   markSaved: (args: {
@@ -23,6 +25,7 @@ export interface BuilderApi {
     baseDraft?: QueryDraft | null
     createdWithAi?: boolean
     name: string
+    nameEditedByUser?: boolean
     description: string
     module: string
   }) => void

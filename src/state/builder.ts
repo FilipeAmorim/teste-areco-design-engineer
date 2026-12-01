@@ -26,6 +26,11 @@ export interface BuilderState {
   baseDraft: QueryDraft | null
   draft: QueryDraft
   name: string
+  /**
+   * A pessoa definiu o nome (digitou, abriu um relatório existente ou salvou).
+   * Enquanto for `false`, propostas novas da IA podem sugerir outro nome.
+   */
+  nameEditedByUser: boolean
   description: string
   module: string
   messages: ChatMessage[]
@@ -50,15 +55,24 @@ export type BuilderAction =
   | { type: 'agent_message'; message: ChatMessage }
   | {
       type: 'agent_proposal'
+      mode: 'new' | 'refine'
       message: ChatMessage
       draft: QueryDraft
       diff: DraftDiff | null
       suggestedName: string
     }
+  | {
+      /** Desfaz "a nova proposta substituiu a anterior": volta rascunho e nome. */
+      type: 'restore_proposal'
+      draft: QueryDraft
+      name: string
+      nameEditedByUser: boolean
+    }
   | { type: 'agent_error'; message: ChatMessage }
   | { type: 'set_draft'; draft: QueryDraft }
   | { type: 'undo_draft'; draft: QueryDraft }
-  | { type: 'set_meta'; name?: string; description?: string; module?: string }
+  | { type: 'rename'; name: string }
+  | { type: 'set_meta'; description?: string; module?: string }
   | { type: 'relock'; user: User }
   | { type: 'clear_diff' }
   | {
@@ -69,6 +83,8 @@ export type BuilderAction =
       baseDraft?: QueryDraft | null
       createdWithAi?: boolean
       name: string
+      /** Padrão: `true` (o nome foi confirmado na revisão). */
+      nameEditedByUser?: boolean
       description: string
       module: string
     }
@@ -81,6 +97,7 @@ export function initialBuilderState(): BuilderState {
     baseDraft: null,
     draft: emptyDraft(),
     name: '',
+    nameEditedByUser: false,
     description: '',
     module: 'Vendas',
     messages: [],
@@ -110,6 +127,7 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
         baseDraft: action.draft,
         draft: action.draft,
         name: action.name,
+        nameEditedByUser: true,
         description: action.description,
         module: action.module,
         createdWithAi: action.createdWithAi,
@@ -126,8 +144,19 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
         status: 'idle',
         diff: action.diff,
         createdWithAi: true,
-        // Só sugere nome se a pessoa ainda não deu um.
-        name: state.name || action.suggestedName,
+        // Proposta nova pode trazer nome novo, mas nunca sobrescreve um nome definido pela pessoa.
+        name:
+          action.mode === 'new' && !state.nameEditedByUser && action.suggestedName
+            ? action.suggestedName
+            : state.name,
+      }
+    case 'restore_proposal':
+      return {
+        ...state,
+        ...withHistory(state, action.draft),
+        name: action.name,
+        nameEditedByUser: action.nameEditedByUser,
+        diff: null,
       }
     case 'agent_error':
       // O rascunho não é tocado: nada do que a pessoa editou se perde.
@@ -136,10 +165,11 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       return { ...state, ...withHistory(state, action.draft) }
     case 'undo_draft':
       return { ...state, draft: action.draft, history: state.history.slice(0, -1) }
+    case 'rename':
+      return { ...state, name: action.name, nameEditedByUser: true }
     case 'set_meta':
       return {
         ...state,
-        name: action.name ?? state.name,
         description: action.description ?? state.description,
         module: action.module ?? state.module,
       }
@@ -160,6 +190,7 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
         createdWithAi: action.createdWithAi ?? state.createdWithAi,
         draft: action.draft,
         name: action.name,
+        nameEditedByUser: action.nameEditedByUser ?? true,
         description: action.description,
         module: action.module,
         diff: null,
