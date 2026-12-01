@@ -65,6 +65,9 @@ export type BuilderAction =
       type: 'saved'
       reportId: string | null
       draft: QueryDraft
+      /** Padrão: o próprio rascunho salvo vira a base. */
+      baseDraft?: QueryDraft | null
+      createdWithAi?: boolean
       name: string
       description: string
       module: string
@@ -152,7 +155,9 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       return {
         ...state,
         reportId: action.reportId,
-        baseDraft: action.reportId ? action.draft : null,
+        baseDraft:
+          action.baseDraft !== undefined ? action.baseDraft : action.reportId ? action.draft : null,
+        createdWithAi: action.createdWithAi ?? state.createdWithAi,
         draft: action.draft,
         name: action.name,
         description: action.description,

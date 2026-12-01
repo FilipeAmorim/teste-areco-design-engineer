@@ -25,6 +25,9 @@ export interface DialogProps {
 
 const SIZES = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl' }
 
+/** Pilha de diálogos abertos: só o do topo responde a Esc e prende o foco. */
+const openStack: string[] = []
+
 /**
  * Diálogo acessível: foco preso dentro, Esc fecha, foco volta ao elemento que abriu,
  * rolagem do fundo bloqueada.
@@ -43,6 +46,7 @@ export function Dialog({
 }: DialogProps) {
   const titleId = useId()
   const descId = useId()
+  const stackId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
   useLayoutEffect(() => {
@@ -57,8 +61,10 @@ export function Dialog({
     target?.focus()
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
+    openStack.push(stackId)
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (openStack[openStack.length - 1] !== stackId) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         onCloseRef.current()
@@ -85,10 +91,12 @@ export function Dialog({
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
+      const index = openStack.lastIndexOf(stackId)
+      if (index !== -1) openStack.splice(index, 1)
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }
-  }, [open, initialFocus])
+  }, [open, initialFocus, stackId])
 
   if (!open) return null
 

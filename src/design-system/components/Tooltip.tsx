@@ -26,7 +26,7 @@ export function Tooltip({ content, children, side = 'top', className }: TooltipP
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  if (!content) return children
+  if (!content) return <span className={cx('relative inline-flex', className)}>{children}</span>
 
   return (
     <span

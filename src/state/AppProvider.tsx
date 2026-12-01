@@ -1,10 +1,9 @@
-import { useCallback, useMemo, useReducer, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import { getUser, USERS } from '../domain/permissions'
-import type { AuditType } from '../domain/types'
+import type { AuditEvent, AuditType } from '../domain/types'
 import { auditEvent } from './audit'
 import type { DataState } from './operations'
 import { AppContext, appReducer, initialAppState, type AppState } from './store'
-import type { AuditEvent } from '../domain/types'
 
 let undoSeq = 0
 
@@ -17,6 +16,12 @@ export function AppProvider({
 }) {
   const [state, dispatch] = useReducer(appReducer, initialState ?? initialAppState())
   const user = getUser(state.userId) ?? USERS[0]
+  // Ações chamadas mais tarde (ex.: "Desfazer" num toast) precisam do estado mais recente,
+  // não do que existia quando o callback foi criado.
+  const latest = useRef({ state, user })
+  useLayoutEffect(() => {
+    latest.current = { state, user }
+  })
 
   const switchUser = useCallback(
     (userId: string) => {
@@ -50,23 +55,21 @@ export function AppProvider({
   }, [])
 
   const canUndo = useCallback(
-    (undoId: string) => state.undo.some((u) => u.id === undoId),
-    [state.undo],
+    (undoId: string) => latest.current.state.undo.some((u) => u.id === undoId),
+    [],
   )
 
-  const undo = useCallback(
-    (undoId: string) => {
-      const entry = state.undo.find((u) => u.id === undoId)
-      if (!entry) return false
-      dispatch({
-        type: 'undo',
-        undoId,
-        event: auditEvent(user, 'desfazer', `Desfez: ${entry.label}.`),
-      })
-      return true
-    },
-    [state.undo, user],
-  )
+  const undo = useCallback((undoId: string) => {
+    const { state: current, user: currentUser } = latest.current
+    const entry = current.undo.find((u) => u.id === undoId)
+    if (!entry) return false
+    dispatch({
+      type: 'undo',
+      undoId,
+      event: auditEvent(currentUser, 'desfazer', `Desfez: ${entry.label}.`),
+    })
+    return true
+  }, [])
 
   const value = useMemo(
     () => ({ state, user, switchUser, log, commit, undo, canUndo }),

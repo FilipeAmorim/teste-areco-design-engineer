@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react'
-import type { Block } from '../../domain/types'
+import type { Block, QueryDraft } from '../../domain/types'
 import type { BuilderState } from '../../state/builder'
 
 export interface BuilderApi {
@@ -19,7 +19,9 @@ export interface BuilderApi {
   /** Chamado após salvar/restaurar para sincronizar o construtor. */
   markSaved: (args: {
     reportId: string | null
-    draft: import('../../domain/types').QueryDraft
+    draft: QueryDraft
+    baseDraft?: QueryDraft | null
+    createdWithAi?: boolean
     name: string
     description: string
     module: string

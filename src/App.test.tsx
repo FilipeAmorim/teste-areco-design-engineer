@@ -34,6 +34,29 @@ describe('App', () => {
     expect(screen.getByDisplayValue(/Pedidos em aberto por cliente/)).toBeInTheDocument()
   })
 
+  it('salvar exige revisar baixa confiança; Desfazer remove o relatório da lista', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Novo relatório com assistente' }))
+    await user.click(
+      screen.getByRole('button', { name: /Pedidos em aberto por cliente com entrega este mês/ }),
+    )
+    await screen.findByText(/Montei uma consulta/, {}, { timeout: 3000 })
+    await user.click(screen.getByRole('button', { name: 'Revisar e salvar' }))
+    const dialog = screen.getByRole('dialog', { name: 'Revisar e salvar' })
+    const save = within(dialog).getByRole('button', { name: 'Salvar relatório' })
+    expect(save).toHaveAttribute('aria-disabled', 'true')
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Revisei e aceito' }))
+    await user.click(save)
+
+    expect(await screen.findByText('Relatório salvo')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: /Desfazer/ }))
+    await user.click(screen.getByRole('button', { name: 'Relatórios', current: false }))
+    expect(
+      screen.queryByRole('button', { name: /Pedidos em aberto por cliente — entrega/ }),
+    ).not.toBeInTheDocument()
+  })
+
   it('trocar para Júlia mostra todos os relatórios', async () => {
     const user = userEvent.setup()
     render(<App />)

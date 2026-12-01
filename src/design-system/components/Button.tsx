@@ -69,5 +69,6 @@ export function Button({
       {children}
     </button>
   )
-  return softDisabled ? <Tooltip content={disabledReason}>{button}</Tooltip> : button
+  // Sempre envolve no Tooltip para a estrutura do DOM não mudar quando o botão habilita.
+  return <Tooltip content={softDisabled ? disabledReason : null}>{button}</Tooltip>
 }

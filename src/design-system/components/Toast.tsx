@@ -100,7 +100,7 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
             )}
           >
             <Undo2 aria-hidden className="size-4" />
-            {item.action.label}
+            {item.action.label}{' '}
             <span className="text-xs font-normal opacity-80">({secondsLeft}s)</span>
           </button>
         )}
