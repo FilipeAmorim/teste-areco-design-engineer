@@ -16,6 +16,7 @@ interface FieldSpec {
   computed?: boolean
   sqlExpression?: string
   additive?: boolean
+  countLabel?: string
   enumValues?: string[]
 }
 
@@ -46,7 +47,13 @@ export const TIPOS_RECEITA = ['Licença', 'Manutenção', 'Serviços']
 export const SCHEMA: Schema = {
   sources: [
     source('pedidos', 'Pedidos', 'Pedidos', 'Pedidos de venda emitidos.', [
-      { key: 'numero', technicalName: 'Num_Pedido', label: 'Número do pedido', type: 'number' },
+      {
+        key: 'numero',
+        technicalName: 'Num_Pedido',
+        label: 'Número do pedido',
+        type: 'number',
+        countLabel: 'Quantidade de pedidos',
+      },
       { key: 'data', technicalName: 'Data_Pedido', label: 'Data do pedido', type: 'date' },
       {
         key: 'situacao',
@@ -138,7 +145,13 @@ export const SCHEMA: Schema = {
       },
     ]),
     source('clientes', 'Entidade', 'Clientes', 'Cadastro de clientes.', [
-      { key: 'codigo', technicalName: 'Cod_Entidade', label: 'Código do cliente', type: 'number' },
+      {
+        key: 'codigo',
+        technicalName: 'Cod_Entidade',
+        label: 'Código do cliente',
+        type: 'number',
+        countLabel: 'Quantidade de clientes',
+      },
       { key: 'nome', technicalName: 'Nome', label: 'Cliente', type: 'text' },
       { key: 'cidade', technicalName: 'Cidade', label: 'Cidade', type: 'text' },
       { key: 'uf', technicalName: 'UF', label: 'UF', type: 'enum', enumValues: UFS },

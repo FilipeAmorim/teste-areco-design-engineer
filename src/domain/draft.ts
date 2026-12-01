@@ -278,6 +278,8 @@ export const OPERATOR_LABELS: Record<FilterOperator, string> = {
 export function aggregatedLabel(fieldId: FieldId, aggregation?: Aggregation): string {
   const label = fieldLabel(fieldId)
   if (!aggregation) return label
+  const countLabel = getFieldDefinition(fieldId)?.countLabel
+  if (aggregation === 'count' && countLabel) return countLabel
   return `${AGGREGATION_LABELS[aggregation]} de ${label.charAt(0).toLowerCase()}${label.slice(1)}`
 }
 

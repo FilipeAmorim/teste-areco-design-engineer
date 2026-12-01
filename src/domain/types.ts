@@ -33,6 +33,8 @@ export interface Field {
   sqlExpression?: string
   /** Faz sentido somar a coluna no rodapé (quantidades e valores). */
   additive?: boolean
+  /** Rótulo quando o campo é contado (ex.: "Quantidade de pedidos"). */
+  countLabel?: string
   enumValues?: string[]
 }
 
