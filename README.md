@@ -43,7 +43,7 @@ Requisitos: Node 20 ou superior (testado com Node 26) e npm.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 99 testes (Vitest + Testing Library)
+npm test           # 105 testes (Vitest + Testing Library)
 npm run build      # checagem de tipos + build de produção
 npm run lint       # oxlint
 ```
@@ -115,22 +115,33 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 
 ## Como usei IA
 
-> Seção para o candidato completar. Os itens marcados com [PREENCHER] são relatos pessoais.
+**Ferramentas:**
 
-**Ferramentas:** Claude Code (Anthropic) para implementação; [PREENCHER: outras ferramentas usadas no discovery, no design ou no vídeo].
+- **Claude Code (Anthropic):** implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado.
+- **Claude (chat):** análise do vídeo de demonstração do produto, apoio no discovery e na formulação da proposta, escrita do prompt de implementação e revisão do resultado (rodando os testes e o build e testando o fluxo no navegador).
 
-**O que o Claude Code gerou, a partir de um prompt detalhado escrito por mim:**
+**O que o Claude Code gerou, a partir de um prompt detalhado:**
 
 - Configuração do projeto (Vite, Tailwind v4, Vitest, Prettier, oxlint).
 - Tokens e todos os componentes do design system.
 - Domínio: esquema fictício, permissões, execução de consultas em memória, geração de SQL somente leitura, análise de impacto, diff entre propostas.
 - Agente simulado com os 8 roteiros pedidos.
 - Telas: lista, construtor, revisão, versões, auditoria, design system.
-- 99 testes automatizados.
+- 105 testes automatizados.
 - Primeira versão de toda a documentação deste repositório.
 
-**Onde precisei corrigir a IA:** [PREENCHER: exemplos concretos — o que estava errado, como percebi e o que mudei.]
+**Onde precisei corrigir a IA:**
 
-**O que não deleguei à IA:** [PREENCHER: por exemplo, a escolha do problema, a análise do vídeo de demonstração, a divisão Pessoa × IA, a revisão final das decisões.]
+- **Título preso à primeira sugestão:** ao pedir um relatório diferente, a proposta mudava mas o nome não, e nenhum teste cobria o caso. Percebi testando o fluxo no navegador em sequência. Agora o nome sugerido acompanha propostas novas, mas nunca sobrescreve um nome editado pela pessoa — o mesmo princípio do resto da proposta: a IA sugere, mas o que a pessoa definiu não é alterado sem ela. Adicionei testes.
+- **Botões de opção saindo do balão** na resposta de recusa a "apaga os pedidos cancelados". Percebi na revisão visual. Adicionei quebra de linha e largura máxima — um detalhe, mas justamente na mensagem que explica um limite de segurança.
+- **Roteiro de vídeo com 17 passos para 10 minutos.** Percebi ao planejar a gravação. Reduzi para 6 blocos focados no problema, no caminho feliz, na segurança e na divisão Pessoa × IA; o roteiro completo continua acima.
 
-Template detalhado em [docs/uso-de-ia.md](docs/uso-de-ia.md).
+**O que não deleguei à IA:**
+
+- A decisão final sobre o problema e a proposta: a IA ajudou a analisar o vídeo e levantar opções, e eu escolhi focar em relatórios porque é onde a dependência do consultor e o risco de quebrar outros relatórios aparecem mais claramente.
+- A aprovação da divisão Pessoa × IA e dos limites de segurança (agente só vê o esquema, só leitura, salvar e publicar como decisões humanas).
+- A revisão do resultado: rodar testes, build e o fluxo completo, e decidir o que precisava ser corrigido.
+- A gravação e a narração do vídeo.
+- O entendimento do código entregue: revisei as partes de segurança (`enforceVisibleSchema`, `assertReadOnlySql`, `permissions.ts`, `impact.ts`) e o Desfazer antes de entregar.
+
+Detalhes em [docs/uso-de-ia.md](docs/uso-de-ia.md).

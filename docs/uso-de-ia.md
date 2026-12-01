@@ -1,13 +1,11 @@
 # Como usei IA neste projeto
 
-> Template para o candidato preencher. Os trechos marcados com [PREENCHER] são relatos pessoais. Os demais são fatos sobre o que foi gerado.
-
 ## Ferramentas usadas
 
-| Ferramenta              | Para quê                                                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Claude Code (Anthropic) | Implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado escrito por mim. |
-| [PREENCHER]             | [PREENCHER: por exemplo, apoio no discovery, revisão de texto, roteiro do vídeo.]                                      |
+| Ferramenta              | Para quê                                                                                                                                                                                                              |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code (Anthropic) | Implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado.                                                                                                                |
+| Claude (chat)           | Análise do vídeo de demonstração do produto, apoio no discovery e na formulação da proposta, escrita do prompt de implementação e revisão do resultado (rodando os testes e o build e testando o fluxo no navegador). |
 
 ## O que a IA gerou
 
@@ -19,25 +17,23 @@ A partir de um prompt com o problema, a proposta, a divisão Pessoa × IA, a sta
 - Dados fictícios com semente fixa.
 - Agente simulado com os roteiros pedidos (proposta, refinamento com diff, ambiguidade, campo bloqueado, recusa de ação perigosa, não entendido) e a interface `AgentProvider`.
 - Telas: lista de relatórios, construtor em 3 áreas, revisão e salvamento, histórico de versões, auditoria e página do design system.
-- 99 testes automatizados.
-- README, discovery, decisões, contrato do agente e este template.
+- 105 testes automatizados.
+- README, discovery, decisões, contrato do agente e este documento.
 
 ## Onde precisei corrigir e por quê
 
-[PREENCHER: liste casos concretos. Sugestão de formato:]
+| O que a IA fez                                                                                                                                                                | Como percebi                                                                                 | O que mudei e por quê                                                                                                                                                                                                              |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| O título do relatório ficava preso à primeira sugestão: ao pedir um relatório diferente, a proposta mudava mas o nome não. Os testes passavam porque nenhum cobria esse caso. | Na revisão, testando o fluxo no navegador em sequência (um pedido e depois outro diferente). | O nome sugerido passa a acompanhar propostas novas, mas nunca sobrescreve um nome editado pela pessoa. É o mesmo princípio do resto da proposta: a IA sugere, mas o que a pessoa definiu não é alterado sem ela. Adicionei testes. |
+| Os botões de opção da resposta de recusa saíam da borda do balão do chat.                                                                                                     | Na revisão visual da recusa a "apaga os pedidos cancelados".                                 | Quebra de linha e largura máxima nos botões de opção. É um detalhe, mas justamente na mensagem que explica um limite de segurança.                                                                                                 |
+| O roteiro de vídeo gerado tinha 17 passos para 10 minutos.                                                                                                                    | Ao planejar a gravação.                                                                      | Reduzi para 6 blocos focados no problema, no caminho feliz, na segurança e na divisão Pessoa × IA. O roteiro completo continua no README.                                                                                          |
 
-| O que a IA fez | Como percebi | O que mudei e por quê |
-| -------------- | ------------ | --------------------- |
-| [PREENCHER]    | [PREENCHER]  | [PREENCHER]           |
-| [PREENCHER]    | [PREENCHER]  | [PREENCHER]           |
-
-Alguns pontos que o próprio Claude Code identificou e corrigiu durante a implementação, registrados no `RELATORIO_IMPLEMENTACAO.md`, podem servir de ponto de partida para a revisão: o tratamento de `--` dentro de textos na validação do SQL, a closure antiga no Desfazer e a rolagem do construtor.
+Além disso, durante a própria execução, o Claude Code encontrou e corrigiu sozinho alguns problemas, registrados no `RELATORIO_IMPLEMENTACAO.md`: a validação do SQL tratava `--` dentro de textos como comentário, o Desfazer usava uma versão antiga do estado (closure) e a página inteira do construtor rolava em vez de cada área. Esses foram corrigidos pela ferramenta, não por mim.
 
 ## O que não deleguei à IA
 
-[PREENCHER: por exemplo]
-
-- [PREENCHER: a escolha do problema a partir do vídeo de demonstração.]
-- [PREENCHER: a divisão do que a IA faz e do que só a pessoa decide.]
-- [PREENCHER: a revisão das decisões de segurança.]
-- [PREENCHER: o roteiro e a narração do vídeo.]
+- A decisão final sobre o problema e a proposta: a IA ajudou a analisar o vídeo e levantar opções, e eu escolhi focar em relatórios porque é onde a dependência do consultor e o risco de quebrar outros relatórios aparecem mais claramente.
+- A aprovação da divisão Pessoa × IA e dos limites de segurança (agente só vê o esquema, só leitura, salvar e publicar como decisões humanas).
+- A revisão do resultado: rodar testes, build e o fluxo completo, e decidir o que precisava ser corrigido.
+- A gravação e a narração do vídeo.
+- O entendimento do código entregue: revisei as partes de segurança (`enforceVisibleSchema`, `assertReadOnlySql`, `permissions.ts`, `impact.ts`) e o Desfazer antes de entregar.
