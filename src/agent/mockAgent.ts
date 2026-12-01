@@ -54,7 +54,10 @@ export function enforceVisibleSchema(draft: QueryDraft, schema: VisibleSchema): 
 function postProcess(request: AgentRequest, response: AgentResponse): AgentResponse {
   if (response.kind !== 'proposal') return response
   const draft = enforceVisibleSchema(response.draft, request.schema)
-  const diff = request.currentDraft ? diffDrafts(request.currentDraft, draft) : undefined
+  const diff =
+    request.currentDraft && response.mode === 'refine'
+      ? diffDrafts(request.currentDraft, draft)
+      : undefined
   return { ...response, draft, diff }
 }
 

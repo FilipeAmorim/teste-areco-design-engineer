@@ -1,0 +1,29 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import App from './App'
+
+describe('App', () => {
+  it('abre na lista de relatórios da Ana, sem relatórios de outros grupos', () => {
+    render(<App />)
+    expect(screen.getByRole('heading', { name: 'Relatórios' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Carteira de Pedidos' })).toBeInTheDocument()
+    // Receitas por Tipo é publicado para Financeiro/Diretoria — Ana (Comercial) não vê
+    expect(screen.queryByRole('button', { name: 'Receitas por Tipo' })).not.toBeInTheDocument()
+  })
+
+  it('busca sem resultado mostra estado vazio', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(screen.getByLabelText('Buscar por nome'), 'xyz inexistente')
+    expect(screen.getByText('Nenhum relatório encontrado')).toBeInTheDocument()
+  })
+
+  it('trocar para Júlia mostra todos os relatórios', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.selectOptions(screen.getByLabelText('Persona da demonstração'), 'julia')
+    const table = screen.getByRole('table')
+    expect(within(table).getByRole('button', { name: 'Receitas por Tipo' })).toBeInTheDocument()
+  })
+})

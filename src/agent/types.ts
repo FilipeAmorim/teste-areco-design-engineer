@@ -21,6 +21,8 @@ export interface AgentOption {
 export type AgentResponse =
   | {
       kind: 'proposal'
+      /** `new` = proposta do zero; `refine` = ajuste da proposta atual. */
+      mode: 'new' | 'refine'
       message: string
       draft: QueryDraft
       suggestedName: string

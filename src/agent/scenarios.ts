@@ -264,6 +264,7 @@ function proposal(b: ProposalBuilder, suggestedName: string, summary: string): A
   parts.push('Nada é salvo até você decidir.')
   return {
     kind: 'proposal',
+    mode: 'new',
     message: parts.join(' '),
     draft: b.draft,
     suggestedName,
@@ -783,6 +784,7 @@ function refine(text: string, view: SchemaView, current: QueryDraft): AgentRespo
   const changed = !isDiffEmpty(diffDrafts(current, b.draft))
   return {
     kind: 'proposal',
+    mode: 'refine',
     message: changed
       ? `${notes.join(' ')} O que mudou está destacado na proposta.`
       : notes.join(' '),
