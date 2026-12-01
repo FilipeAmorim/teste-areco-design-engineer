@@ -32,7 +32,7 @@ export function UserSwitcher() {
       >
         <span
           tabIndex={0}
-          className="hidden items-center gap-1 rounded-full border border-warning-border bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning sm:inline-flex"
+          className="hidden items-center gap-1 rounded-full whitespace-nowrap border border-warning-border bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning sm:inline-flex"
         >
           <FlaskConical aria-hidden className="size-3" />
           Modo demonstração

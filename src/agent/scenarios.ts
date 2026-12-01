@@ -121,7 +121,6 @@ class ProposalBuilder {
       if (!this.blocked.some((b) => b.id === r.id)) this.blocked.push(r)
       block.locked = true
       block.lockedReason = lockedReasonFor(r)
-      block.confidence = undefined
     } else {
       this.draft = ensureSourceFor(
         this.draft,

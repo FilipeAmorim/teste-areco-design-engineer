@@ -39,12 +39,12 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border bg-surface px-4 py-3">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border bg-surface px-4 py-3">
         <Button size="sm" variant="ghost" icon={<ArrowLeft />} onClick={onBack}>
           Relatórios
         </Button>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="order-last flex min-w-0 basis-full items-center gap-2 sm:order-none sm:basis-0 sm:flex-1">
           <label htmlFor="report-name" className="sr-only">
             Nome do relatório
           </label>
@@ -55,17 +55,24 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
             placeholder="Relatório sem nome"
             className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-semibold text-text placeholder:text-muted hover:border-border focus-visible:border-primary"
           />
-          {!report && <Badge>Rascunho novo</Badge>}
-          {state.createdWithAi && (
-            <Badge tone="ai" icon={<Sparkles />}>
-              Com assistente
-            </Badge>
-          )}
+          <span className="hidden shrink-0 items-center gap-2 md:flex">
+            {!report && <Badge>Rascunho novo</Badge>}
+            {state.createdWithAi && (
+              <Badge tone="ai" icon={<Sparkles />}>
+                Com assistente
+              </Badge>
+            )}
+          </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 sm:ml-0">
           {report && (
-            <Button size="sm" icon={<History />} onClick={() => setHistoryOpen(true)}>
-              Histórico de versões
+            <Button
+              size="sm"
+              icon={<History />}
+              onClick={() => setHistoryOpen(true)}
+              aria-label="Histórico de versões"
+            >
+              <span className="hidden sm:inline">Histórico de versões</span>
             </Button>
           )}
           <Button
@@ -110,7 +117,7 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
       )}
 
       {wide ? (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_minmax(0,1fr)_minmax(0,1.15fr)]">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_minmax(0,1fr)_minmax(0,1.15fr)] grid-rows-[minmax(0,1fr)]">
           <div className="min-h-0 border-r border-border bg-surface">{panes.conversa}</div>
           <div className="min-h-0 border-r border-border bg-bg">{panes.proposta}</div>
           <div className="min-h-0 bg-surface">{panes.previa}</div>

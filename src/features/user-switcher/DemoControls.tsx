@@ -14,7 +14,12 @@ export function DemoControls() {
       aria-pressed={failArmed}
       title="A próxima resposta do assistente vai falhar como se a rede tivesse caído."
     >
-      {failArmed ? 'Falha armada: próxima resposta' : 'Simular falha do agente'}
+      <span className="hidden md:inline">
+        {failArmed ? 'Falha armada: próxima resposta' : 'Simular falha do agente'}
+      </span>
+      <span className="sr-only md:hidden">
+        {failArmed ? 'Falha armada: próxima resposta' : 'Simular falha do agente'}
+      </span>
     </Button>
   )
 }

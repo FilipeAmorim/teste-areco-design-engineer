@@ -57,15 +57,15 @@ function Shell() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex h-dvh flex-col">
       <a
         href="#conteudo"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-surface focus:px-3 focus:py-2 focus:shadow-md"
       >
         Pular para o conteúdo
       </a>
-      <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2">
+      <header className="z-30 shrink-0 border-b border-border bg-surface">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2 sm:px-4">
           <div className="flex items-center gap-2">
             <span
               aria-hidden
@@ -73,9 +73,11 @@ function Shell() {
             >
               <FileBarChart2 className="size-4" />
             </span>
-            <div className="leading-tight">
+            <div className="hidden leading-tight sm:block">
               <p className="text-sm font-semibold text-text">Relatórios</p>
-              <p className="text-xs text-muted">Protótipo · relatório por conversa</p>
+              <p className="hidden text-xs text-muted md:block">
+                Protótipo · relatório por conversa
+              </p>
             </div>
           </div>
           <nav aria-label="Principal" className="flex items-center gap-1">
@@ -114,7 +116,7 @@ function Shell() {
           </div>
         </div>
       </header>
-      <main id="conteudo" className="flex min-h-0 flex-1 flex-col">
+      <main id="conteudo" tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {screen === 'list' && <ReportList onNew={goBuilderNew} onOpen={goBuilderOpen} />}
         {screen === 'builder' && <BuilderScreen onBack={() => setScreen('list')} />}
         {screen === 'audit' && <AuditLog />}
