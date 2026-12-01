@@ -1,32 +1,136 @@
-# React + TypeScript + Vite
+# Relatório por conversa, com prévia verificável
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A pessoa descreve o relatório em linguagem natural. Um agente de IA propõe a consulta em **blocos de negócio** (fontes, campos, filtros, agrupamento, ordenação), cada um com o motivo da escolha. A pessoa revisa bloco a bloco, confere uma prévia com dados fictícios e **só ela** decide salvar, sobrescrever ou publicar.
 
-Currently, two official plugins are available:
+**Vídeo da demonstração:** [LINK DO VÍDEO]
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+> Protótipo funcional em React + TypeScript + Tailwind, com dados fictícios e sem back-end. O agente é simulado (determinístico) e implementa a mesma interface que um LLM real implementaria.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## O problema
 
-## Expanding the Oxlint configuration
+Hoje, criar um relatório na plataforma exige percorrer uma árvore de módulos, achar o relatório certo numa lista de centenas de nomes parecidos, abrir o designer de relatórios e depois um gerador de consultas com cerca de dez abas (Tabelas, Relacionamentos, Campos, Filtros, Grupos, Ordenação, UNION…). O gerador produz SQL com vários `INNER JOIN … WITH(NOLOCK)` e pede que a pessoa conheça nomes de tabela como `It_Pedido`, `Entidade` e `HistFinanceiro`, e como elas se ligam.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+**Para quem:** analistas e gestores das empresas clientes, que conhecem o negócio mas não são técnicos, e os consultores de implantação que hoje fazem esse trabalho por eles.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+**Por que importa:** a promessa da plataforma é autonomia sem abrir mão da segurança. Na prática, o analista depende do consultor para tirar uma dúvida simples, como "quais clientes têm pedido em aberto com entrega este mês?". E existe um risco silencioso: a própria tela atual mostra "Locais dependentes desta consulta", ou seja, editar uma consulta pode quebrar outros relatórios sem que a pessoa perceba.
+
+Detalhes em [docs/discovery.md](docs/discovery.md).
+
+## A proposta
+
+1. **Conversa:** a pessoa escreve o que precisa ("pedidos em aberto por cliente com entrega este mês").
+2. **Proposta em blocos:** o agente traduz o pedido para blocos de negócio com nomes amigáveis. Cada bloco traz _por que_ foi sugerido e o _grau de confiança_. Blocos de baixa confiança ficam destacados.
+3. **Prévia verificável:** as primeiras linhas do resultado, com totais, sobre dados fictícios. Se a prévia vier vazia, a interface sugere qual filtro remover.
+4. **Revisão e decisão:** resumo em linguagem natural, confirmação explícita dos pontos de baixa confiança, análise de impacto em outros relatórios e escolha de como salvar. Tudo pode ser desfeito e fica na auditoria.
+
+O SQL continua existindo, mas só como visualização avançada, somente leitura, para a consultora de implantação.
+
+### Divisão Pessoa × IA
+
+|                         | O quê                                                                                                                                                                                                                      | Por quê                                                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **O agente faz**        | Interpreta o pedido; sugere fontes, campos, filtros, agrupamento e ordenação; explica cada escolha em uma frase; indica a confiança; aponta ambiguidades e **pergunta** em vez de chutar; sugere um nome para o relatório. | É o trabalho tedioso e técnico (conhecer tabelas e relacionamentos) que hoje exige consultor.                                          |
+| **A pessoa revisa**     | Cada bloco proposto (aceitar, editar ou remover) e a prévia dos dados. Pontos de baixa confiança exigem um "Revisei e aceito" explícito.                                                                                   | Quem conhece o negócio é quem consegue validar se "entrega este mês" significa a data limite de entrega ou a data do pedido.           |
+| **Só a pessoa decide**  | Salvar; sobrescrever uma consulta usada por outros relatórios (com confirmação digitando o nome); publicar para outros grupos.                                                                                             | São ações com efeito sobre outras pessoas. A responsabilidade precisa ter nome e ficar registrada.                                     |
+| **Onde a IA não entra** | Alterar permissões; ver dados reais (o agente recebe só o _esquema_ permitido à pessoa, nunca linhas); executar qualquer escrita (consultas são sempre `SELECT`); publicar; contornar um campo bloqueado.                  | Segurança e integridade não podem depender de o modelo "se comportar". Esses limites são garantidos pela arquitetura, não pelo prompt. |
+
+## Como rodar
+
+Requisitos: Node 20 ou superior (testado com Node 26) e npm.
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # 98 testes (Vitest + Testing Library)
+npm run build      # checagem de tipos + build de produção
+npm run lint       # oxlint
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Roteiro de demonstração
+
+O seletor no topo ("Modo demonstração") troca a persona. O botão **Simular falha do agente** faz a próxima resposta falhar como se a rede tivesse caído.
+
+| #   | Persona            | O que fazer                                                                                                   | O que observar                                                                                                                                                                      |
+| --- | ------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Ana (Analista)     | Na lista, busque "carteira". Depois busque "xyz".                                                             | Badges Pessoal/Publicado/Criado com IA; "Compartilhada com 2 outros relatórios"; estado vazio com atalho para o assistente.                                                         |
+| 2   | Ana                | **Novo relatório com assistente** → clique no exemplo _"Pedidos em aberto por cliente com entrega este mês"_. | Skeleton de "pensando"; blocos em roxo (IA) com ⓘ explicando cada escolha; 1 bloco **Revisar** (baixa confiança); prévia com 22 linhas e totais.                                    |
+| 3   | Ana                | Digite _"agrupa por UF também"_.                                                                              | Só o bloco UF é adicionado, com o selo **Novo**; os demais ficam intactos.                                                                                                          |
+| 4   | Ana                | Digite _"muda para o mês passado"_.                                                                           | O filtro de período aparece como **Alterado**.                                                                                                                                      |
+| 5   | Ana                | Remova um bloco (✕) e clique **Desfazer** no toast.                                                           | Desfazer em nível de bloco.                                                                                                                                                         |
+| 6   | Ana                | **Revisar e salvar**.                                                                                         | Resumo em linguagem natural; salvar fica bloqueado até marcar "Revisei e aceito"; "Publicar para grupo" desabilitado, com o motivo. Salve como pessoal e use **Desfazer** no toast. |
+| 7   | Ana                | Digite _"vendas por vendedor com comissão"_.                                                                  | Comissão % aparece **bloqueada** (cadeado) com "Solicitar acesso". A solicitação vai para a auditoria e não concede nada.                                                           |
+| 8   | Ana                | Digite _"clientes com limite de crédito acima de 50 mil"_.                                                    | Campo, filtro e ordenação bloqueados. A prévia **se recusa** a rodar sem o filtro (em vez de mostrar todos os clientes como se o filtro existisse).                                 |
+| 9   | Carlos (Gestor)    | Troque a persona com a proposta aberta.                                                                       | Os blocos de limite de crédito são liberados, porque Carlos tem acesso.                                                                                                             |
+| 10  | Ana                | Digite _"relatório de vendas"_.                                                                               | O agente **pergunta** e oferece opções clicáveis (Por produto / vendedor / cliente).                                                                                                |
+| 11  | Ana                | Digite _"apaga os pedidos cancelados"_ e depois _"me dá permissão"_.                                          | Recusas educadas, cada uma explicando o limite; ambas vão para a auditoria.                                                                                                         |
+| 12  | Ana                | Clique **Simular falha do agente** e envie qualquer pedido.                                                   | Mensagem de erro com **Tentar novamente**; a proposta e as edições continuam lá.                                                                                                    |
+| 13  | Carlos             | Abra **Carteira de Pedidos** → _"só os faturados"_ → **Revisar e salvar**.                                    | Aviso de consulta compartilhada; análise de impacto com "Salvar como nova consulta" recomendado; ao escolher sobrescrever, confirmação digitando o nome.                            |
+| 14  | Carlos             | **Histórico de versões** → restaurar a versão 1.                                                              | Confirmação com o que muda; a restauração vira uma versão nova, sem apagar o histórico; pode ser desfeita.                                                                          |
+| 15  | Júlia (Consultora) | Na prévia, abra **Ver SQL (somente leitura)**.                                                                | SQL com `INNER JOIN … WITH(NOLOCK)` gerado a partir dos blocos. Ana e Carlos veem só uma explicação.                                                                                |
+| 16  | Qualquer           | **Auditoria**: filtre por pessoa e por tipo.                                                                  | Tudo o que a IA propôs e tudo o que as pessoas decidiram; ações da Júlia em destaque.                                                                                               |
+| 17  | Qualquer           | **Design system**. Reduza a janela para menos de 1024 px.                                                     | Tokens e componentes com estados; no construtor, as 3 áreas viram abas.                                                                                                             |
+
+## Decisões principais
+
+Registradas em formato ADR em [docs/decisoes.md](docs/decisoes.md). Em resumo:
+
+- **O agente só vê o esquema** permitido à pessoa, nunca dados. Campos restritos chegam a ele apenas como _nome_, para que consiga explicar o bloqueio.
+- **Consultas são sempre somente leitura.** O SQL é gerado a partir dos blocos e validado (uma única instrução `SELECT`, sem comandos de escrita).
+- **Defesa em profundidade:** mesmo que o agente erre, uma barreira final transforma qualquer campo não permitido em bloco bloqueado, e a execução da prévia checa a permissão de novo.
+- **SQL escondido por padrão**, visível só para a consultora.
+- **"Nova versão" e "nova consulta" são os padrões.** Sobrescrever algo compartilhado exige permissão e confirmação forte.
+- **Uma cor própria para a IA** (roxo, ✨, borda tracejada) em tudo que veio do agente e ainda não foi revisado.
+- **Agente simulado e determinístico** em vez de um LLM real, atrás de uma interface (`AgentProvider`) pronta para a troca. O contrato JSON está em [docs/contrato-do-agente.md](docs/contrato-do-agente.md).
+
+### O que ficou de fora
+
+Layout de impressão e designer visual; automações; criação de telas e campos; consultas com UNION; multiempresa; LLM real; back-end e persistência (o estado vive em memória e reinicia ao recarregar a página). Os motivos estão em [docs/discovery.md](docs/discovery.md#o-que-ficou-de-fora-e-por-quê).
+
+## O que eu faria com mais tempo
+
+1. **LLM real com saída estruturada** (JSON Schema do contrato), com validação no servidor, limite de custo por pessoa e cache de respostas para pedidos repetidos.
+2. **Avaliação de qualidade das propostas:** um conjunto de pedidos reais anonimizados com a consulta esperada, rodando a cada mudança de prompt ou modelo.
+3. **Explicação dos resultados:** "por que este cliente aparece?", ligando cada linha da prévia aos filtros que ela atende.
+4. **Layout de impressão** gerado a partir da consulta, com o mesmo modelo de proposta e revisão.
+5. **Telemetria das métricas de sucesso** (ver discovery): tempo até o primeiro relatório útil, taxa de edição antes de salvar, taxa de desfazer.
+6. **Fluxo real de solicitação de acesso**, com aprovação do gestor dentro da plataforma.
+7. **Testes de usabilidade** com analistas reais antes de investir no LLM.
+
+## Estrutura do código
+
+```
+src/
+  design-system/   tokens (CSS variables + @theme) e componentes próprios, acessíveis
+  domain/          regras puras: esquema, permissões, execução da consulta, SQL, impacto, diff
+  agent/           contrato do agente + agente simulado (roteiros por intenção)
+  data/            dados fictícios gerados com semente fixa
+  state/           estado global (useReducer + Context), operações de persistência, auditoria
+  features/        lista, construtor, revisão/versões, auditoria, persona, página do design system
+docs/              discovery, decisões (ADR), contrato do agente, uso de IA
+```
+
+A lógica de domínio não conhece React e é toda testada isoladamente.
+
+## Como usei IA
+
+> Seção para o candidato completar. Os itens marcados com [PREENCHER] são relatos pessoais.
+
+**Ferramentas:** Claude Code (Anthropic) para implementação; [PREENCHER: outras ferramentas usadas no discovery, no design ou no vídeo].
+
+**O que o Claude Code gerou, a partir de um prompt detalhado escrito por mim:**
+
+- Configuração do projeto (Vite, Tailwind v4, Vitest, Prettier, oxlint).
+- Tokens e todos os componentes do design system.
+- Domínio: esquema fictício, permissões, execução de consultas em memória, geração de SQL somente leitura, análise de impacto, diff entre propostas.
+- Agente simulado com os 8 roteiros pedidos.
+- Telas: lista, construtor, revisão, versões, auditoria, design system.
+- 98 testes automatizados.
+- Primeira versão de toda a documentação deste repositório.
+
+**Onde precisei corrigir a IA:** [PREENCHER: exemplos concretos — o que estava errado, como percebi e o que mudei.]
+
+**O que não deleguei à IA:** [PREENCHER: por exemplo, a escolha do problema, a análise do vídeo de demonstração, a divisão Pessoa × IA, a revisão final das decisões.]
+
+Template detalhado em [docs/uso-de-ia.md](docs/uso-de-ia.md).
