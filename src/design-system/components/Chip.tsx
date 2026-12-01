@@ -6,7 +6,7 @@ import { cx } from './cx'
  * Estado visual de um item editável:
  * - `ai`: sugerido pela IA e ainda não revisado (cor da IA, borda tracejada, ✨)
  * - `ai-accepted`: sugerido pela IA e aceito pela pessoa
- * - `user`: criado ou editado pela pessoa
+ * - `user`: definido por uma pessoa (nesta sessão ou em versões salvas)
  * - `locked`: referência a algo que a pessoa não pode acessar
  */
 export type ChipState = 'ai' | 'ai-accepted' | 'user' | 'locked'
@@ -37,7 +37,7 @@ const STATE_STYLES: Record<ChipState, string> = {
 const STATE_ICON: Record<ChipState, { icon: ReactNode; label: string }> = {
   ai: { icon: <Sparkles className="text-ai" />, label: 'Sugerido pela IA, aguardando revisão' },
   'ai-accepted': { icon: <Sparkles className="text-muted" />, label: 'Sugerido pela IA e aceito' },
-  user: { icon: <Pencil className="text-primary" />, label: 'Definido por você' },
+  user: { icon: <Pencil className="text-primary" />, label: 'Definido por uma pessoa' },
   locked: { icon: <Lock className="text-locked" />, label: 'Bloqueado: sem acesso' },
 }
 

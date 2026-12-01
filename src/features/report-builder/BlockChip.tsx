@@ -25,8 +25,10 @@ function chipState(block: Block): ChipState {
 
 function detailFor(block: Block): string {
   if (block.locked) return block.lockedReason ?? 'Você não tem acesso a este campo.'
-  if (block.status === 'edited') return 'Editado por você'
-  if (block.origin === 'user') return 'Adicionado por você'
+  if (block.status === 'edited') {
+    return block.origin === 'ai' ? 'Sugerido pela IA · editado por você' : 'Definido por você'
+  }
+  if (block.origin === 'user') return 'Já salvo na consulta'
   const confidence = block.confidence ? CONFIDENCE_LABEL[block.confidence] : ''
   if (block.status === 'accepted') return `Sugerido pela IA · aceito por você`
   if (!confidence) return 'Sugerido pela IA'

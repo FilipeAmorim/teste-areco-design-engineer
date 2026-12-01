@@ -119,7 +119,7 @@ export function ProposalPanel() {
             <Sparkles aria-hidden className="size-3.5 text-ai" /> Sugerido pela IA (a revisar)
           </li>
           <li className="flex items-center gap-1">
-            <Pencil aria-hidden className="size-3.5 text-primary" /> Definido por você
+            <Pencil aria-hidden className="size-3.5 text-primary" /> Definido por pessoas
           </li>
           <li className="flex items-center gap-1">
             <Lock aria-hidden className="size-3.5 text-locked" /> Bloqueado (sem acesso)

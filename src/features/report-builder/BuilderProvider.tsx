@@ -193,7 +193,7 @@ export function BuilderProvider({
     (block: Block, mode: 'edit' | 'add') => {
       const draft = stateRef.current.draft
       if (mode === 'add') {
-        let next = addBlock(draft, block)
+        let next = addBlock(draft, { ...block, status: 'edited' })
         if (block.kind !== 'source') next = ensureSourceFor(next, block.fieldId)
         setDraft(next)
         log('bloco_adicionado', `Adicionou "${describeBlock(block)}" sem usar a IA.`)
