@@ -1,45 +1,12 @@
 import { CheckCircle2, Info, Undo2, X, XCircle } from 'lucide-react'
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cx } from './cx'
-
-export type ToastTone = 'success' | 'info' | 'danger'
-
-export interface ToastOptions {
-  title: string
-  description?: string
-  tone?: ToastTone
-  /** Ação de desfazer (ou outra). O toast some ao clicar. */
-  action?: { label: string; onClick: () => void }
-  /** Duração em ms. Padrão: 10 s com ação, 5 s sem. */
-  duration?: number
-}
+import { ToastContext, type ToastOptions, type ToastTone } from './toast-context'
 
 interface ToastItem extends Required<Pick<ToastOptions, 'title' | 'tone' | 'duration'>> {
   id: number
   description?: string
   action?: ToastOptions['action']
-}
-
-interface ToastContextValue {
-  toast: (options: ToastOptions) => number
-  dismiss: (id: number) => void
-}
-
-const ToastContext = createContext<ToastContextValue | null>(null)
-
-export function useToast(): ToastContextValue {
-  const ctx = useContext(ToastContext)
-  if (!ctx) throw new Error('useToast precisa estar dentro de <ToastProvider>')
-  return ctx
 }
 
 const ICONS: Record<ToastTone, ReactNode> = {
