@@ -1,0 +1,123 @@
+/*
+ * Tokens do design system.
+ *
+ * Declarados em `@theme` (Tailwind v4): cada variável vira uma CSS variable em :root
+ * e também gera utilitários (ex.: --color-primary → bg-primary, text-primary, border-primary).
+ * Componentes devem usar apenas estes tokens — nada de cores "soltas".
+ */
+@theme {
+  /* Reseta a paleta padrão do Tailwind para forçar o uso dos tokens semânticos. */
+  --color-*: initial;
+
+  --color-white: #ffffff;
+  --color-transparent: transparent;
+
+  /* Superfícies e texto */
+  --color-bg: #f4f6f9;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef2f7;
+  --color-surface-sunken: #e4e9f0;
+  --color-border: #d5dce6;
+  --color-border-strong: #a9b4c4;
+  --color-text: #0f1b2d;
+  --color-muted: #4f5d72; /* 6.6:1 sobre branco (AA) */
+  --color-inverse: #ffffff;
+
+  /* Marca: azul sóbrio corporativo */
+  --color-primary: #0b5cad;
+  --color-primary-hover: #094a8c;
+  --color-primary-soft: #e7f0fb;
+  --color-primary-border: #a8c7ea;
+
+  /* IA: tudo que veio do agente e ainda não foi revisado usa esta cor */
+  --color-ai: #6435c9;
+  --color-ai-hover: #5229a8;
+  --color-ai-soft: #f2edfc;
+  --color-ai-border: #c4b0ef;
+
+  /* Estados */
+  --color-success: #17704a;
+  --color-success-soft: #e6f4ec;
+  --color-success-border: #a5d6bb;
+  --color-warning: #8a5300;
+  --color-warning-soft: #fff4dc;
+  --color-warning-border: #f0cd85;
+  --color-danger: #b42318;
+  --color-danger-hover: #931b12;
+  --color-danger-soft: #fdecea;
+  --color-danger-border: #f2b0aa;
+  --color-locked: #5b6472;
+  --color-locked-soft: #eef0f3;
+  --color-locked-border: #c3c8d0;
+
+  --color-focus: #2f7de1;
+  --color-overlay: rgb(15 27 45 / 0.45);
+
+  /* Tipografia */
+  --font-sans:
+    'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+
+  /* Espaçamento: escala de 4px (p-1 = 4px, p-2 = 8px, p-4 = 16px...) */
+  --spacing: 0.25rem;
+
+  /* Raios */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-full: 9999px;
+
+  /* Sombras */
+  --shadow-sm: 0 1px 2px rgb(15 27 45 / 0.06);
+  --shadow-md: 0 2px 8px rgb(15 27 45 / 0.08), 0 1px 2px rgb(15 27 45 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(15 27 45 / 0.16), 0 2px 6px rgb(15 27 45 / 0.08);
+
+  /* Movimento */
+  --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
+  --animate-fade-in: fade-in 160ms ease-out;
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
