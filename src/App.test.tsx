@@ -57,6 +57,21 @@ describe('App', () => {
     ).not.toBeInTheDocument()
   })
 
+  it('pede confirmação antes de descartar um rascunho não salvo', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Novo relatório com assistente' }))
+    await user.click(screen.getByRole('button', { name: /Top 10 produtos mais vendidos/ }))
+    await screen.findByText(/Montei o ranking/, {}, { timeout: 3000 })
+    await user.click(screen.getAllByRole('button', { name: /Relatórios/ })[0])
+    await user.click(screen.getByRole('button', { name: 'Novo relatório com assistente' }))
+    expect(
+      screen.getByRole('alertdialog', { name: 'Descartar o rascunho atual?' }),
+    ).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Continuar editando' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  })
+
   it('trocar para Júlia mostra todos os relatórios', async () => {
     const user = userEvent.setup()
     render(<App />)

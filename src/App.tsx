@@ -1,6 +1,7 @@
 import { FileBarChart2, Palette, ScrollText, Wrench } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { cx, ToastProvider } from './design-system'
+import { Button, cx, Dialog, ToastProvider } from './design-system'
+import { isDraftEmpty } from './domain/draft'
 import { AuditLog } from './features/audit-log/AuditLog'
 import { BuilderProvider } from './features/report-builder/BuilderProvider'
 import { BuilderScreen } from './features/report-builder/BuilderScreen'
@@ -45,16 +46,29 @@ function NavButton({
 
 function Shell() {
   const [screen, setScreen] = useState<Screen>('list')
+  const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
   const builder = useBuilder()
+  const { draft, baseDraft } = builder.state
+  // Há trabalho não salvo no construtor? Evita descartar rascunho sem querer.
+  const dirty =
+    builder.state.active &&
+    !isDraftEmpty(draft) &&
+    JSON.stringify(draft) !== JSON.stringify(baseDraft)
 
-  const goBuilderNew = () => {
-    builder.startNew()
-    setScreen('builder')
+  const guard = (action: () => void) => {
+    if (dirty) setPendingAction(() => action)
+    else action()
   }
-  const goBuilderOpen = (reportId: string) => {
-    builder.openReport(reportId)
-    setScreen('builder')
-  }
+  const goBuilderNew = () =>
+    guard(() => {
+      builder.startNew()
+      setScreen('builder')
+    })
+  const goBuilderOpen = (reportId: string) =>
+    guard(() => {
+      builder.openReport(reportId)
+      setScreen('builder')
+    })
 
   return (
     <div className="flex h-dvh flex-col">
@@ -122,6 +136,32 @@ function Shell() {
         {screen === 'audit' && <AuditLog />}
         {screen === 'design' && <DesignSystemPage />}
       </main>
+      <Dialog
+        open={pendingAction !== null}
+        onClose={() => setPendingAction(null)}
+        role="alertdialog"
+        size="sm"
+        title="Descartar o rascunho atual?"
+        description="O relatório em construção tem alterações que não foram salvas. Se continuar, a conversa e a proposta serão descartadas."
+        footer={
+          <>
+            <Button onClick={() => setPendingAction(null)}>Continuar editando</Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                pendingAction?.()
+                setPendingAction(null)
+              }}
+            >
+              Descartar e continuar
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-muted">
+          Dica: use “Revisar e salvar” para guardar como relatório pessoal antes de começar outro.
+        </p>
+      </Dialog>
     </div>
   )
 }

@@ -46,5 +46,11 @@ export function IconButton({
       {icon}
     </button>
   )
-  return showTooltip ? <Tooltip content={label}>{button}</Tooltip> : button
+  return showTooltip ? (
+    <Tooltip content={label} describe={false}>
+      {button}
+    </Tooltip>
+  ) : (
+    button
+  )
 }

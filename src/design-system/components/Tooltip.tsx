@@ -6,6 +6,11 @@ export interface TooltipProps {
   children: ReactElement<{ 'aria-describedby'?: string }>
   side?: 'top' | 'bottom'
   className?: string
+  /**
+   * Liga o conteúdo ao gatilho via aria-describedby (padrão). Use `false` quando o tooltip só
+   * repete o nome acessível do gatilho, para o leitor de tela não anunciar duas vezes.
+   */
+  describe?: boolean
 }
 
 /**
@@ -13,7 +18,13 @@ export interface TooltipProps {
  * O conteúdo fica sempre no DOM (oculto visualmente quando fechado) e é ligado ao gatilho
  * por aria-describedby, para leitores de tela anunciarem a explicação.
  */
-export function Tooltip({ content, children, side = 'top', className }: TooltipProps) {
+export function Tooltip({
+  content,
+  children,
+  side = 'top',
+  className,
+  describe = true,
+}: TooltipProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
 
@@ -36,10 +47,11 @@ export function Tooltip({ content, children, side = 'top', className }: TooltipP
       onFocus={() => setOpen(true)}
       onBlur={() => setOpen(false)}
     >
-      {cloneElement(children, { 'aria-describedby': id })}
+      {describe ? cloneElement(children, { 'aria-describedby': id }) : children}
       <span
         id={id}
         role="tooltip"
+        aria-hidden={describe ? undefined : true}
         className={cx(
           'pointer-events-none absolute left-1/2 z-50 w-max max-w-64 -translate-x-1/2 rounded-md bg-text px-2.5 py-1.5 text-left text-xs font-normal whitespace-normal text-inverse shadow-md',
           side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
