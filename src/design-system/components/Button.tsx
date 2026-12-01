@@ -16,6 +16,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
    * (aria-disabled) e mostra o motivo em um tooltip — melhor que um botão "mudo".
    */
   disabledReason?: string | null
+  /**
+   * Permite quebrar o texto em várias linhas e limita o botão à largura do contêiner.
+   * Use para rótulos longos e variáveis (ex.: opções sugeridas no chat).
+   */
+  wrap?: boolean
   ref?: Ref<HTMLButtonElement>
 }
 
@@ -28,8 +33,14 @@ const VARIANTS: Record<ButtonVariant, string> = {
 }
 
 const SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
+  sm: 'px-3 text-sm gap-1.5',
+  md: 'px-4 text-sm gap-2',
+}
+
+/** Altura fixa no modo normal; altura mínima (cresce com o texto) no modo `wrap`. */
+const HEIGHTS: Record<ButtonSize, { fixed: string; min: string }> = {
+  sm: { fixed: 'h-8', min: 'min-h-8' },
+  md: { fixed: 'h-10', min: 'min-h-10' },
 }
 
 export function Button({
@@ -43,6 +54,7 @@ export function Button({
   children,
   onClick,
   type = 'button',
+  wrap = false,
   ref,
   ...rest
 }: ButtonProps) {
@@ -56,7 +68,13 @@ export function Button({
       aria-busy={loading || undefined}
       onClick={softDisabled || loading ? (e) => e.preventDefault() : onClick}
       className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-md font-medium whitespace-nowrap transition-colors',
+        'inline-flex items-center rounded-md font-medium transition-colors',
+        wrap
+          ? cx(
+              HEIGHTS[size].min,
+              'max-w-full min-w-0 justify-start py-1.5 text-left whitespace-normal',
+            )
+          : cx(HEIGHTS[size].fixed, 'shrink-0 justify-center whitespace-nowrap'),
         'disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
         '[&_svg]:size-4',
         VARIANTS[variant],
@@ -70,5 +88,12 @@ export function Button({
     </button>
   )
   // Sempre envolve no Tooltip para a estrutura do DOM não mudar quando o botão habilita.
-  return <Tooltip content={softDisabled ? disabledReason : null}>{button}</Tooltip>
+  return (
+    <Tooltip
+      content={softDisabled ? disabledReason : null}
+      className={wrap ? 'max-w-full' : undefined}
+    >
+      {button}
+    </Tooltip>
+  )
 }

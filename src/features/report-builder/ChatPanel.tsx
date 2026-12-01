@@ -55,7 +55,7 @@ function Message({
       <AgentAvatar tone={tone} />
       <div
         className={cx(
-          'max-w-[90%] rounded-lg rounded-tl-sm border px-3 py-2 text-sm text-text',
+          'max-w-[90%] min-w-0 rounded-lg rounded-tl-sm border px-3 py-2 text-sm text-text',
           tone === 'ai' && 'border-ai-border bg-surface',
           tone === 'danger' && 'border-danger-border bg-danger-soft',
           tone === 'warning' && 'border-warning-border bg-warning-soft',
@@ -75,6 +75,7 @@ function Message({
               <Button
                 key={o.prompt}
                 size="sm"
+                wrap
                 disabled={disabled}
                 onClick={() => onOption(o.prompt)}
               >

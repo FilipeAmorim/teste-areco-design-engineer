@@ -201,6 +201,13 @@ export function DesignSystemPage() {
             Desabilitado com motivo
           </Button>
         </Row>
+        <Row label="Rótulo longo (wrap)">
+          <div className="w-56 rounded-md border border-dashed border-border p-2">
+            <Button size="sm" wrap>
+              Pedidos em aberto por cliente com entrega este mês
+            </Button>
+          </div>
+        </Row>
         <Row label="Somente ícone">
           <IconButton label="Aceitar" tone="success" icon={<Check />} />
           <IconButton label="Editar" icon={<Pencil />} />
