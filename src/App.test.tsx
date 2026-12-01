@@ -19,6 +19,21 @@ describe('App', () => {
     expect(screen.getByText('Nenhum relatório encontrado')).toBeInTheDocument()
   })
 
+  it('caminho feliz no construtor: exemplo → proposta em blocos → prévia', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Novo relatório com assistente' }))
+    await user.click(
+      screen.getByRole('button', { name: /Pedidos em aberto por cliente com entrega este mês/ }),
+    )
+    expect(
+      await screen.findByText(/Montei uma consulta/, {}, { timeout: 3000 }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Situação é Aberto')).toBeInTheDocument()
+    expect(await screen.findByRole('table', {}, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByDisplayValue(/Pedidos em aberto por cliente/)).toBeInTheDocument()
+  })
+
   it('trocar para Júlia mostra todos os relatórios', async () => {
     const user = userEvent.setup()
     render(<App />)
