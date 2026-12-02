@@ -94,7 +94,7 @@ Layout de impressão e designer visual; automações; criação de telas e campo
 ## O que eu faria com mais tempo
 
 1. **LLM real com saída estruturada** (JSON Schema do contrato), com validação no servidor, limite de custo por pessoa e cache de respostas para pedidos repetidos.
-2. **Avaliação de qualidade das propostas:** um conjunto de pedidos reais anonimizados com a consulta esperada, rodando a cada mudança de prompt ou modelo.
+2. **Avaliação de qualidade das propostas:** um conjunto de pedidos reais anonimizados com a consulta esperada, rodando a cada mudança nas instruções do agente ou no modelo.
 3. **Explicação dos resultados:** "por que este cliente aparece?", ligando cada linha da prévia aos filtros que ela atende.
 4. **Layout de impressão** gerado a partir da consulta, com o mesmo modelo de proposta e revisão.
 5. **Telemetria das métricas de sucesso** (ver discovery): tempo até o primeiro relatório útil, taxa de edição antes de salvar, taxa de desfazer.
@@ -120,15 +120,15 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 
 **Ferramentas:**
 
-- **Claude Code (Anthropic):** implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado.
+- **Claude Code (Anthropic):** implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado que escrevi.
 - **Claude (chat):** análise do vídeo de demonstração do produto, apoio no discovery e na formulação da proposta, escrita do prompt de implementação e revisão do resultado (rodando os testes e o build e testando o fluxo no navegador).
 
-**O que o Claude Code gerou, a partir de um prompt detalhado:**
+**O que o Claude Code gerou, a partir de um prompt detalhado que escrevi:**
 
 - Configuração do projeto (Vite, Tailwind v4, Vitest, Prettier, oxlint).
 - Tokens e todos os componentes do design system.
 - Domínio: esquema fictício, permissões, execução de consultas em memória, geração de SQL somente leitura, análise de impacto, diff entre propostas.
-- Agente simulado com os 8 roteiros pedidos.
+- Agente simulado com os 8 roteiros previstos.
 - Telas: lista, construtor, revisão, versões, auditoria, design system.
 - 116 testes automatizados.
 - Primeira versão de toda a documentação deste repositório.

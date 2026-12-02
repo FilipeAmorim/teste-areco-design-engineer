@@ -188,6 +188,6 @@ Valem para qualquer provedor, inclusive um LLM real:
 ## Trocando por um LLM real
 
 1. Implemente `AgentProvider.propose` chamando a API do modelo com o JSON Schema acima como formato de saída estruturada.
-2. Monte o prompt de sistema com: as regras (só leitura, não alterar permissões, perguntar quando houver ambiguidade, sempre preencher `reason` e `confidence`), o `schema` recebido e o `currentDraft`.
+2. Monte o prompt de sistema com: as regras (só leitura, não alterar permissões, perguntar quando houver ambiguidade, sempre informar `reason` e `confidence`), o `schema` recebido e o `currentDraft`.
 3. Valide a resposta contra o schema. Se falhar, lance `AgentError`, e a interface mostra "Tentar novamente".
 4. Passe o provedor para `<BuilderProvider agent={meuProvedor}>`.

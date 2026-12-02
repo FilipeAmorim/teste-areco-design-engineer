@@ -4,18 +4,18 @@
 
 | Ferramenta              | Para quê                                                                                                                                                                                                              |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code (Anthropic) | Implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado.                                                                                                                |
+| Claude Code (Anthropic) | Implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado que escrevi.                                                                                                    |
 | Claude (chat)           | Análise do vídeo de demonstração do produto, apoio no discovery e na formulação da proposta, escrita do prompt de implementação e revisão do resultado (rodando os testes e o build e testando o fluxo no navegador). |
 
 ## O que a IA gerou
 
-A partir de um prompt com o problema, a proposta, a divisão Pessoa × IA, a stack, a estrutura de pastas e os critérios de aceite, o Claude Code gerou:
+A partir de um prompt que escrevi com o problema, a proposta, a divisão Pessoa × IA, a stack, a estrutura de pastas e os critérios de aceite, o Claude Code gerou:
 
 - Configuração do projeto: Vite, React, TypeScript estrito, Tailwind v4, Vitest, Testing Library, Prettier e oxlint.
 - Tokens de cor, tipografia, espaçamento, raio e sombra, e os componentes do design system.
 - Domínio: esquema fictício com nomes técnicos e amigáveis, permissões em funções puras, execução de consultas em memória, geração e validação de SQL somente leitura, análise de impacto, diff entre propostas.
 - Dados fictícios com semente fixa.
-- Agente simulado com os roteiros pedidos (proposta, refinamento com diff, ambiguidade, campo bloqueado, recusa de ação perigosa, não entendido) e a interface `AgentProvider`.
+- Agente simulado com os roteiros previstos (proposta, refinamento com diff, ambiguidade, campo bloqueado, recusa de ação perigosa, não entendido) e a interface `AgentProvider`.
 - Telas: lista de relatórios, construtor em 3 áreas, revisão e salvamento, histórico de versões, auditoria e página do design system.
 - 116 testes automatizados.
 - README, discovery, decisões, contrato do agente e este documento.
