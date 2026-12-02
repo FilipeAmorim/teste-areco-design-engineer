@@ -45,7 +45,7 @@ describe('tokens de movimento', () => {
     expect(entries.length).toBeGreaterThan(10)
     for (const [, name, value] of entries) {
       if (/(-out|-out-up)$/.test(name) || /infinite/.test(value)) continue
-      expect(value, `--animate-${name}`).not.toMatch(/(both|forwards)/)
+      expect(value, `--animate-${name}`).not.toMatch(/\b(both|forwards)\b/)
     }
   })
 })
