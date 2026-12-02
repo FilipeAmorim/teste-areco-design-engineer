@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObje
 import { createPortal } from 'react-dom'
 import { cx } from './cx'
 import { IconButton } from './IconButton'
+import { isTopDialog, pushDialog, removeDialog } from './dialogStack'
 import { usePresence } from './usePresence'
 
 const FOCUSABLE =
@@ -25,9 +26,6 @@ export interface DialogProps {
 }
 
 const SIZES = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl' }
-
-/** Pilha de diálogos abertos: só o do topo responde a Esc e prende o foco. */
-const openStack: string[] = []
 
 /**
  * Diálogo acessível: foco preso dentro, Esc fecha, foco volta ao elemento que abriu,
@@ -65,10 +63,10 @@ export function Dialog({
     target?.focus()
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    openStack.push(stackId)
+    pushDialog(stackId)
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (openStack[openStack.length - 1] !== stackId) return
+      if (!isTopDialog(stackId)) return
       if (e.key === 'Escape') {
         e.stopPropagation()
         onCloseRef.current()
@@ -95,8 +93,7 @@ export function Dialog({
     document.addEventListener('keydown', onKeyDown)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
-      const index = openStack.lastIndexOf(stackId)
-      if (index !== -1) openStack.splice(index, 1)
+      removeDialog(stackId)
       document.body.style.overflow = previousOverflow
       previouslyFocused?.focus?.()
     }

@@ -1,6 +1,15 @@
 import { CheckCircle2, Info, Undo2, X, XCircle } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import { cx } from './cx'
+import { hasOpenDialog, subscribeDialogs } from './dialogStack'
 import { ToastContext, type ToastOptions, type ToastTone } from './toast-context'
 
 interface ToastItem extends Required<Pick<ToastOptions, 'title' | 'tone' | 'duration'>> {
@@ -37,6 +46,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return id
   }, [])
 
+  // Com um diálogo aberto, nenhum toast pode cobrir o rodapé ou os botões dele:
+  // - informativos são dispensados;
+  // - os que têm ação (Desfazer) ficam suspensos: ocultos e com o tempo pausado,
+  //   e voltam quando o diálogo fecha. Assim o Desfazer nunca se perde.
+  const dialogOpen = useSyncExternalStore(subscribeDialogs, hasOpenDialog, () => false)
+  useEffect(
+    () =>
+      subscribeDialogs(() => {
+        if (hasOpenDialog()) setItems((list) => list.filter((t) => t.action))
+      }),
+    [],
+  )
+
   const value = useMemo(() => ({ toast, dismiss }), [toast, dismiss])
 
   return (
@@ -49,15 +71,24 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className="pointer-events-none fixed right-4 bottom-4 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-2"
       >
         {items.map((t) => (
-          <ToastCard key={t.id} item={t} onDismiss={() => dismiss(t.id)} />
+          <ToastCard key={t.id} item={t} suspended={dialogOpen} onDismiss={() => dismiss(t.id)} />
         ))}
       </div>
     </ToastContext.Provider>
   )
 }
 
-function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
-  const [paused, setPaused] = useState(false)
+function ToastCard({
+  item,
+  suspended,
+  onDismiss,
+}: {
+  item: ToastItem
+  suspended: boolean
+  onDismiss: () => void
+}) {
+  const [hovered, setHovered] = useState(false)
+  const paused = hovered || suspended
   const remaining = useRef(item.duration)
   const [secondsLeft, setSecondsLeft] = useState(Math.ceil(item.duration / 1000))
 
@@ -76,6 +107,8 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
   return (
     <div
       role="status"
+      hidden={suspended}
+      data-suspended={suspended || undefined}
       className={cx(
         'pointer-events-auto flex items-start gap-3 rounded-md border border-border border-l-[3px] bg-surface p-3 shadow-lg animate-fade-in',
         item.tone === 'success'
@@ -84,10 +117,10 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
             ? 'border-l-danger'
             : 'border-l-primary',
       )}
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setHovered(true)}
+      onBlur={() => setHovered(false)}
     >
       <span className="mt-0.5 shrink-0 [&_svg]:size-5" aria-hidden>
         {ICONS[item.tone]}
