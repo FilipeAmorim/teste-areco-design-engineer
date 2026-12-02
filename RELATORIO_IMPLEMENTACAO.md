@@ -179,8 +179,8 @@ npm test
 npm run build   (tsc -b && vite build)
 ✓ 2258 modules transformed.
 dist/index.html                   0.49 kB │ gzip:   0.33 kB
-dist/assets/index-*.css          27.10 kB │ gzip:   6.29 kB
-dist/assets/index-*.js          386.97 kB │ gzip: 119.65 kB
+dist/assets/index-*.css          36.63 kB │ gzip:   7.84 kB
+dist/assets/index-*.js          398.17 kB │ gzip: 123.00 kB
 ✓ built in ~0.9s          (0 erros, 0 avisos de TypeScript)
 
 npm run lint    (oxlint)  → sem avisos
@@ -232,7 +232,7 @@ Versão enxuta para a gravação. O roteiro de demonstração completo, passo a 
 - **Verificação visual** feita por capturas em 1440 px e 390 px no Chrome. Não testei Firefox nem Safari.
 - **No jsdom**, o botão de navegação "Relatórios" tem nome acessível duplicado, porque o jsdom não aplica as classes responsivas que escondem um dos rótulos. Nos navegadores só um rótulo fica ativo por vez.
 - **Datas relativas** usam a referência fixa de 01/12/2026, não a data real.
-- **Bundle de 387 kB** (120 kB gzip), sem divisão de código.
+- **Bundle de 398 kB** (123 kB gzip), sem divisão de código, mais cerca de 160 kB de fontes IBM Plex (woff2, só o subconjunto latino).
 
 ## 10. Próximos passos (priorizados)
 
