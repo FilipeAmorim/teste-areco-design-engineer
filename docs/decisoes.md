@@ -63,7 +63,7 @@ Formato ADR curto: contexto, decisão, alternativas consideradas e consequência
 
 **Contexto.** A pessoa precisa saber, olhando a proposta, o que veio da IA e ainda não foi revisado, o que ela mesma definiu e o que está bloqueado.
 
-**Decisão.** Um token dedicado (`--color-ai`, roxo) com tratamento consistente: borda tracejada, fundo suave e ícone ✨ (`Sparkles`) em tudo que é sugestão pendente, inclusive mensagens do agente e o botão de enviar. Ao aceitar, o bloco perde o destaque. Baixa confiança usa a cor de atenção com o selo "Revisar". Bloqueado usa `--color-locked` com cadeado. A informação nunca depende só da cor: há ícone, texto e rótulo para leitores de tela.
+**Decisão.** Um token dedicado (`--color-ai`, violeta escuro) com tratamento consistente: faixa lateral de 3 px, fundo suave e um selo quadrado **IA** (componente `AiMark`) em tudo que é sugestão pendente, inclusive as mensagens do agente. Optei pelo selo em vez de um ícone de "brilho" (✨): é direto, não depende de metáfora e não deixa a interface com cara de produto genérico de IA. Ao aceitar, o bloco perde o destaque. Baixa confiança usa a cor de atenção com o selo "Revisar". Bloqueado usa `--color-locked` com cadeado. A informação nunca depende só da cor: há ícone, texto e rótulo para leitores de tela.
 
 **Alternativas.** Usar a cor primária (confunde com ações da pessoa). Só um ícone (pouco perceptível em listas longas).
 

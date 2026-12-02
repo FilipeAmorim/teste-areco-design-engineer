@@ -43,7 +43,7 @@ Requisitos: Node 20 ou superior (testado com Node 26) e npm.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 105 testes (Vitest + Testing Library)
+npm test           # 109 testes (Vitest + Testing Library)
 npm run build      # checagem de tipos + build de produção
 npm run lint       # oxlint
 ```
@@ -55,7 +55,7 @@ O seletor no topo ("Modo demonstração") troca a persona. O botão **Simular fa
 | #   | Persona            | O que fazer                                                                                                   | O que observar                                                                                                                                                                      |
 | --- | ------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1   | Ana (Analista)     | Na lista, busque "carteira". Depois busque "xyz".                                                             | Badges Pessoal/Publicado/Criado com IA; "Compartilhada com 2 outros relatórios"; estado vazio com atalho para o assistente.                                                         |
-| 2   | Ana                | **Novo relatório com assistente** → clique no exemplo _"Pedidos em aberto por cliente com entrega este mês"_. | Skeleton de "pensando"; blocos em roxo (IA) com ⓘ explicando cada escolha; 1 bloco **Revisar** (baixa confiança); prévia com 22 linhas e totais.                                    |
+| 2   | Ana                | **Novo relatório com assistente** → clique no exemplo _"Pedidos em aberto por cliente com entrega este mês"_. | Skeleton de "pensando"; blocos com faixa lateral e selo **IA** (cor da IA) com ⓘ explicando cada escolha; 1 bloco **Revisar** (baixa confiança); prévia com 22 linhas e totais.     |
 | 3   | Ana                | Digite _"agrupa por UF também"_.                                                                              | Só o bloco UF é adicionado, com o selo **Novo**; os demais ficam intactos.                                                                                                          |
 | 4   | Ana                | Digite _"muda para o mês passado"_.                                                                           | O filtro de período aparece como **Alterado**.                                                                                                                                      |
 | 5   | Ana                | Remova um bloco (✕) e clique **Desfazer** no toast.                                                           | Desfazer em nível de bloco.                                                                                                                                                         |
@@ -81,7 +81,8 @@ Registradas em formato ADR em [docs/decisoes.md](docs/decisoes.md). Em resumo:
 - **Defesa em profundidade:** mesmo que o agente erre, uma barreira final transforma qualquer campo não permitido em bloco bloqueado, e a execução da prévia checa a permissão de novo.
 - **SQL escondido por padrão**, visível só para a consultora.
 - **"Nova versão" e "nova consulta" são os padrões.** Sobrescrever algo compartilhado exige permissão e confirmação forte.
-- **Uma cor própria para a IA** (roxo, ✨, borda tracejada) em tudo que veio do agente e ainda não foi revisado.
+- **Uma cor própria para a IA** (violeta escuro, selo quadrado **IA** e faixa lateral) em tudo que veio do agente e ainda não foi revisado. Sem ícones genéricos de "brilho".
+- **Identidade de ferramenta de trabalho:** barra lateral que se recolhe no construtor, IBM Plex Sans, cantos discretos, tabelas densas, dropdowns próprios com animação de abrir e recolher, e transição suave entre telas (View Transitions API, com alternativa para navegadores sem suporte).
 - **Agente simulado e determinístico** em vez de um LLM real, atrás de uma interface (`AgentProvider`) pronta para a troca. O contrato JSON está em [docs/contrato-do-agente.md](docs/contrato-do-agente.md).
 
 ### O que ficou de fora
@@ -127,7 +128,7 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 - Domínio: esquema fictício, permissões, execução de consultas em memória, geração de SQL somente leitura, análise de impacto, diff entre propostas.
 - Agente simulado com os 8 roteiros pedidos.
 - Telas: lista, construtor, revisão, versões, auditoria, design system.
-- 105 testes automatizados.
+- 109 testes automatizados.
 - Primeira versão de toda a documentação deste repositório.
 
 **Onde precisei corrigir a IA:**

@@ -7,7 +7,7 @@ Protótipo funcional de **"Relatório por conversa, com prévia verificável"** 
 - A pessoa descreve o relatório. Um **agente simulado e determinístico** propõe a consulta em blocos de negócio, cada um com motivo e grau de confiança. A pessoa aceita, edita ou remove cada bloco (inclusive sem IA, por um editor manual que só lista campos permitidos) e vê uma **prévia** com totais.
 - **Segurança no desenho:** o agente recebe só o esquema permitido à persona, nunca dados. Campos restritos viram blocos bloqueados, com "Solicitar acesso". O SQL é sempre um `SELECT` validado. Salvar, sobrescrever e publicar são decisões humanas, com análise de impacto, confirmação forte, Desfazer e auditoria.
 - **Três personas** (Ana, Carlos, Júlia) demonstram permissões diferentes. Há histórico de versões com restauração, painel de auditoria filtrável e página de design system.
-- **Qualidade:** 105 testes passando; build sem erros nem avisos de TypeScript; lint (oxlint) sem avisos; contraste AA verificado nos pares de cor principais.
+- **Qualidade:** 109 testes passando; build sem erros nem avisos de TypeScript; lint (oxlint) sem avisos; contraste AA verificado nos pares de cor principais.
 - **Documentação:** README, discovery, decisões (8 ADRs), contrato JSON do agente e template de uso de IA.
 
 ## 2. Ambiente (versões efetivamente instaladas)
@@ -166,14 +166,14 @@ Verificação visual: `vite preview` + capturas de tela com o Chrome local em mo
 | Discovery                 | ✅  | `docs/discovery.md`                                                                                                                                                                                                                                                                        |
 | Decisões                  | ✅  | `docs/decisoes.md` (8 ADRs)                                                                                                                                                                                                                                                                |
 | Uso de IA                 | ✅  | Seção no README + `docs/uso-de-ia.md`, preenchidos (ver item 12)                                                                                                                                                                                                                           |
-| Testes                    | ✅  | 105 testes em 12 arquivos                                                                                                                                                                                                                                                                  |
+| Testes                    | ✅  | 109 testes em 13 arquivos                                                                                                                                                                                                                                                                  |
 
 ## 6. Resultado dos testes e do build
 
 ```
 npm test
- Test Files  12 passed (12)
-      Tests  105 passed (105)
+ Test Files  13 passed (13)
+      Tests  109 passed (109)
    Duration  ~16s
 
 npm run build   (tsc -b && vite build)
@@ -187,7 +187,7 @@ npm run lint    (oxlint)  → sem avisos
 npx prettier --check .    → todos os arquivos formatados
 ```
 
-Distribuição: permissões 23 · SQL 6 · execução 8 · impacto 4 · dados 6 · agente 29 · operações/reducer 8 · nome no construtor 5 · Toast 2 · revisão 5 · confirmação 2 · integração 7. Os volumes exatos dos dados fictícios são conferidos em `fixtures.test.ts`.
+Distribuição: permissões 23 · SQL 6 · execução 8 · impacto 4 · dados 6 · agente 29 · operações/reducer 8 · nome no construtor 5 · Toast 2 · revisão 5 · confirmação 2 · Select 4 · integração 7. Os volumes exatos dos dados fictícios são conferidos em `fixtures.test.ts`.
 
 ## 7. Roteiro do vídeo (até 10 min)
 
@@ -281,3 +281,19 @@ Problemas encontrados na revisão do candidato (testando o fluxo no navegador e 
 | 2   | **Botões de opção estourando o balão do chat.** Causa: `Button` com `whitespace-nowrap`/`shrink-0` e altura fixa. O `Button` ganhou a prop `wrap` (quebra de linha, `max-w-full`, altura mínima em vez de fixa), usada nas opções de `question`, `refusal` e `not_understood`. Os demais botões não mudam (altura separada do tamanho para não emitir `h-8` e `h-auto` juntos). Verificado com capturas antes/depois em 1440 e 390 px e medição automática (nenhum botão passa da área interna do balão); exemplo novo na página Design system. | `439406e` |
 | 3   | **Roteiro do vídeo** reduzido de 17 passos para 6 blocos (seção 7). O roteiro completo continua no README.                                                                                                                                                                                                                                                                                                                                                                                                                                      | `60bf3de` |
 | 4   | **Seção "Como usei IA"** preenchida no README e em `docs/uso-de-ia.md`, sem nenhum marcador de preenchimento restante.                                                                                                                                                                                                                                                                                                                                                                                                                          | `13c21cb` |
+
+## 13. Revisão visual: menos "cara de IA", dropdowns e transições
+
+Pedido do candidato após a revisão: remover travessões, deixar o front menos genérico, estilizar todos os dropdowns com animação de abrir e recolher, e suavizar a troca de telas.
+
+| Mudança              | Detalhe                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Commit                  |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| Travessões removidos | Todos os travessões (U+2014) da interface, do código e da documentação. Cada frase foi reescrita pelo contexto: períodos nos nomes sugeridos vão para parênteses ("Pedidos em aberto por cliente (entrega este mês)"), apostos viram vírgula ou dois-pontos, explicações viram frases separadas. O valor vazio da prévia passou a ser "-".                                                                                                                                                                | `367d6b0`               |
+| Identidade de ERP    | Barra lateral azul-marinho com marca, menu e "Ambiente de demonstração" (persona e falha simulada). No construtor ela **se recolhe sozinha** para um trilho de ícones (animação de largura) e pode ser expandida. IBM Plex Sans/Mono (via `@fontsource`, sem rede em tempo de execução), cantos de 2 a 8 px, sombras só em elementos flutuantes, tabelas com cabeçalho em versalete, selos quadrados, banners com barra lateral, sobretítulo nos cabeçalhos de página.                                    | `92538d8`               |
+| Marca da IA          | O ícone ✨ (`Sparkles`) foi substituído pelo selo quadrado **IA** (`AiMark`) e por uma faixa lateral nos blocos e mensagens. A conversa virou um registro de trabalho (rótulos "Você"/"Assistente", tags "Recusado"/"Falha"/"Pergunta") em vez de balões de chat; as opções sugeridas são uma lista numerada. ADR-05 atualizado. Diverge da especificação original ("✨ ou Sparkles"), a pedido do candidato.                                                                                             | `92538d8`               |
+| Dropdowns próprios   | Novo `Select` (padrão ARIA listbox) substitui o `<select>` nativo em todas as telas. A lista do `<select>` nativo não aceita estilo nem animação. Abre "desenrolando" do gatilho e recolhe ao fechar (abre para cima quando falta espaço), renderiza em portal (não é cortado por painéis com rolagem), opções com marca de selecionado e texto auxiliar, teclado completo (setas, Home, End, Enter, Espaço, Esc, Tab e busca pela primeira letra), Esc não fecha o diálogo que contém o campo. 4 testes. | `92538d8` + este commit |
+| Transições           | Troca de tela com View Transitions API (a tela que sai desbota e sobe; a nova entra subindo); sem suporte, a tela nova entra com animação. Diálogos com entrada **e saída** animadas (gaveta desliza da direita, modal com escala sutil, fundo esmaece) via hook `usePresence`. Abas do construtor e da prévia entram com animação. Tudo respeita `prefers-reduced-motion`.                                                                                                                               | `92538d8`               |
+
+Verificado com capturas em 1440 px e 390 px (lista, dropdown aberto, construtor com trilho recolhido, revisão, lista de persona, auditoria) sem erros no console.
+
+Limitações desta rodada: o trilho recolhido não mostra o seletor de persona (o botão com a inicial expande o menu para trocar); a View Transitions API não existe em navegadores antigos, que usam a animação alternativa; não testei a nova lista com leitor de tela real.
