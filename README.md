@@ -47,7 +47,7 @@ Requisitos: Node 20 ou superior (testado com Node 26) e npm.
 ```bash
 npm install
 npm run dev        # http://localhost:5173
-npm test           # 116 testes (Vitest + Testing Library)
+npm test           # 125 testes (Vitest + Testing Library)
 npm run build      # checagem de tipos + build de produção
 npm run lint       # oxlint
 ```
@@ -134,7 +134,7 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 - Domínio: esquema fictício, permissões, execução de consultas em memória, geração de SQL somente leitura, análise de impacto, diff entre propostas.
 - Agente simulado com os 8 roteiros previstos.
 - Telas: lista, construtor, revisão, versões, auditoria, design system.
-- 116 testes automatizados.
+- 125 testes automatizados.
 - Primeira versão de toda a documentação deste repositório.
 
 **Onde precisei corrigir a IA:**

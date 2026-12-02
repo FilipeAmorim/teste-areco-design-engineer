@@ -17,7 +17,7 @@ A partir de um prompt que escrevi com o problema, a proposta, a divisão Pessoa 
 - Dados fictícios com semente fixa.
 - Agente simulado com os roteiros previstos (proposta, refinamento com diff, ambiguidade, campo bloqueado, recusa de ação perigosa, não entendido) e a interface `AgentProvider`.
 - Telas: lista de relatórios, construtor em 3 áreas, revisão e salvamento, histórico de versões, auditoria e página do design system.
-- 116 testes automatizados.
+- 125 testes automatizados.
 - README, discovery, decisões, contrato do agente e este documento.
 
 ## Onde precisei corrigir e por quê
