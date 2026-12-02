@@ -2,9 +2,7 @@
 
 ## Por que escolhi este problema
 
-<!-- REESCREVER COM MINHAS PALAVRAS -->
-
-Trabalho com ERPs e sistemas financeiros há mais de quatro anos (Sense Inteligência Financeira, Accionar e RadiusNet). Ao assistir ao vídeo de demonstração, o fluxo de criação de relatórios foi o que mais me chamou atenção: é onde a distância entre quem conhece o negócio e quem domina a ferramenta fica mais visível, e onde um erro pode afetar o trabalho de outras pessoas sem que ninguém perceba. Por isso escolhi esse ponto para trazer a IA, com a pessoa no controle.
+Trabalho com ERPs e sistemas financeiros há mais de quatro anos. Ao assistir ao vídeo de demonstração, o fluxo de criação de relatórios foi o que mais me chamou atenção: é onde a distância entre quem conhece o negócio e quem domina a ferramenta fica mais visível, e onde um erro pode afetar o trabalho de outras pessoas sem que ninguém perceba. Por isso escolhi esse ponto para trazer a IA, com a pessoa no controle.
 
 ## Contexto
 
