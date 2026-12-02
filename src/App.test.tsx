@@ -8,7 +8,7 @@ describe('App', () => {
     render(<App />)
     expect(screen.getByRole('heading', { name: 'Relatórios' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Carteira de Pedidos' })).toBeInTheDocument()
-    // Receitas por Tipo é publicado para Financeiro/Diretoria — Ana (Comercial) não vê
+    // Receitas por Tipo é publicado para Financeiro/Diretoria; Ana (Comercial) não vê
     expect(screen.queryByRole('button', { name: 'Receitas por Tipo' })).not.toBeInTheDocument()
   })
 
@@ -53,7 +53,7 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: /Desfazer/ }))
     await user.click(screen.getByRole('button', { name: 'Relatórios', current: false }))
     expect(
-      screen.queryByRole('button', { name: /Pedidos em aberto por cliente — entrega/ }),
+      screen.queryByRole('button', { name: /Pedidos em aberto por cliente \(entrega/ }),
     ).not.toBeInTheDocument()
   })
 
@@ -81,7 +81,7 @@ describe('App', () => {
     )
     await screen.findByText(/Montei uma consulta/, {}, { timeout: 3000 })
     const title = screen.getByLabelText('Nome do relatório')
-    expect(title).toHaveValue('Pedidos em aberto por cliente — entrega este mês')
+    expect(title).toHaveValue('Pedidos em aberto por cliente (entrega este mês)')
 
     await user.type(
       screen.getByLabelText('Descreva o relatório'),
@@ -91,7 +91,7 @@ describe('App', () => {
     expect(title).toHaveValue('Vendas por vendedor com comissão')
 
     await user.click(screen.getByRole('button', { name: /Desfazer/ }))
-    expect(title).toHaveValue('Pedidos em aberto por cliente — entrega este mês')
+    expect(title).toHaveValue('Pedidos em aberto por cliente (entrega este mês)')
   })
 
   it('trocar para Júlia mostra todos os relatórios', async () => {

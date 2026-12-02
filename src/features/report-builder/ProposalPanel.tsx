@@ -154,7 +154,7 @@ export function ProposalPanel() {
             tone="locked"
             title={`${locked.length} ${locked.length === 1 ? 'bloco bloqueado' : 'blocos bloqueados'}`}
           >
-            Usam campos aos quais você não tem acesso. Não entram na prévia nem podem ser salvos —
+            Usam campos aos quais você não tem acesso. Não entram na prévia nem podem ser salvos:
             remova-os ou solicite acesso.
           </Banner>
         )}

@@ -32,8 +32,7 @@ function detailFor(block: Block): string {
   const confidence = block.confidence ? CONFIDENCE_LABEL[block.confidence] : ''
   if (block.status === 'accepted') return `Sugerido pela IA · aceito por você`
   if (!confidence) return 'Sugerido pela IA'
-  if (block.confidence === 'baixa')
-    return `Sugerido pela IA · ${confidence} — ${block.reason ?? ''}`
+  if (block.confidence === 'baixa') return `Sugerido pela IA · ${confidence}. ${block.reason ?? ''}`
   return `Sugerido pela IA · ${confidence}`
 }
 

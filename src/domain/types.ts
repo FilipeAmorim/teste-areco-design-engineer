@@ -46,7 +46,7 @@ export interface Source {
   fields: Field[]
 }
 
-/** Relacionamento N:1 — `from` aponta para `to` (ex.: item → pedido). */
+/** Relacionamento N:1: `from` aponta para `to` (ex.: item → pedido). */
 export interface Relationship {
   from: SourceId
   fromKey: string
@@ -62,7 +62,7 @@ export interface Schema {
 
 /**
  * Um campo que existe, mas que o usuário não pode ver. Só carrega o nome de negócio,
- * para que o agente consiga explicar o bloqueio — nunca tipo, nome técnico ou dados.
+ * para que o agente consiga explicar o bloqueio. Nunca tipo, nome técnico ou dados.
  */
 export interface RestrictedField {
   id: FieldId

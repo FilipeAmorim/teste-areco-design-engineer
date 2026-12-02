@@ -103,13 +103,13 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
               <span className="inline-flex items-center gap-1">
                 <Link2 aria-hidden className="size-3.5" />
                 {impact.affected.map((r) => r.name).join(', ')}. Você decide, ao salvar, se as
-                mudanças afetam esses relatórios — o padrão é não afetar.
+                mudanças afetam esses relatórios. O padrão é não afetar.
               </span>
             </Banner>
           )}
           {report && !editable && (
             <Banner tone="info" title={`Relatório de ${userName(report.ownerId)}`}>
-              Você pode explorar e ajustar à vontade. Ao salvar, será criada uma cópia pessoal — o
+              Você pode explorar e ajustar à vontade. Ao salvar, será criada uma cópia pessoal e o
               original não muda.
             </Banner>
           )}

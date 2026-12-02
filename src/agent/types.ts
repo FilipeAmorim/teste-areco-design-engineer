@@ -5,7 +5,7 @@ import type { DraftDiff, QueryDraft, RestrictedField, VisibleSchema } from '../d
  *
  * O que o agente RECEBE: o pedido em texto, o esquema que a pessoa pode ver e a proposta atual.
  * O que o agente NUNCA recebe: linhas de dados, identidade da pessoa, permissões para alterar,
- * credenciais. O agente também não tem nenhuma ferramenta de escrita — ele só devolve uma proposta.
+ * credenciais. O agente também não tem nenhuma ferramenta de escrita: ele só devolve uma proposta.
  */
 export interface AgentRequest {
   prompt: string

@@ -12,7 +12,7 @@ import type { QueryDraft, Report, SavedQuery, User, Version } from '../domain/ty
 
 /**
  * Operações de persistência como funções puras sobre o estado de dados.
- * Cada operação devolve um novo estado — o que torna o "desfazer" trivial (basta guardar o anterior).
+ * Cada operação devolve um novo estado, o que torna o "desfazer" trivial (basta guardar o anterior).
  */
 
 export interface DataState {

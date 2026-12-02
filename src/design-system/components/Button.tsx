@@ -13,7 +13,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   loading?: boolean
   /**
    * Motivo de o botão estar desabilitado. Quando informado, o botão continua focável
-   * (aria-disabled) e mostra o motivo em um tooltip — melhor que um botão "mudo".
+   * (aria-disabled) e mostra o motivo em um tooltip. É melhor que um botão "mudo".
    */
   disabledReason?: string | null
   /**

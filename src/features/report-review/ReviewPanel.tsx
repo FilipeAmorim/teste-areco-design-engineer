@@ -224,8 +224,8 @@ export function ReviewPanel({
 
       {locked.length > 0 && (
         <Banner tone="danger" title="Há blocos bloqueados" role="alert">
-          {locked.map((b) => describeBlock(b)).join(', ')}. Volte à proposta e remova-os — campos
-          sem acesso nunca são salvos.
+          {locked.map((b) => describeBlock(b)).join(', ')}. Volte à proposta e remova-os, pois
+          campos sem acesso nunca são salvos.
         </Banner>
       )}
 

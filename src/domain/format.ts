@@ -18,7 +18,7 @@ export function formatPercent(value: number): string {
 }
 
 export function formatValue(type: FieldType, value: CellValue | undefined): string {
-  if (value === null || value === undefined || value === '') return '—'
+  if (value === null || value === undefined || value === '') return '-'
   if (typeof value === 'number') {
     if (type === 'currency') return formatCurrency(value)
     if (type === 'percent') return formatPercent(value)

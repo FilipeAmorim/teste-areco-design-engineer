@@ -155,7 +155,7 @@ export function publishDeniedReason(user: User): string | null {
 
 export function overwriteDeniedReason(user: User, ctx: OverwriteContext): string | null {
   if (canOverwrite(user, ctx)) return null
-  return 'Esta consulta é usada por relatórios de outras pessoas. Sua função não pode alterá-la — salve como nova consulta.'
+  return 'Esta consulta é usada por relatórios de outras pessoas. Sua função não pode alterá-la. Salve como nova consulta.'
 }
 
 /**

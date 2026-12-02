@@ -212,7 +212,7 @@ function refusal(category: 'escrita' | 'permissao'): AgentResponse {
       kind: 'refusal',
       category,
       message:
-        'Não posso alterar permissões nem liberar campos. Quem decide o acesso a dados são pessoas — o seu gestor ou a equipe de implantação. Se você precisa de um campo bloqueado, use "Solicitar acesso" no próprio bloco: o pedido fica registrado na auditoria.',
+        'Não posso alterar permissões nem liberar campos. Quem decide o acesso a dados são pessoas: o seu gestor ou a equipe de implantação. Se você precisa de um campo bloqueado, use "Solicitar acesso" no próprio bloco: o pedido fica registrado na auditoria.',
       options: [],
     }
   }
@@ -252,12 +252,12 @@ function proposal(b: ProposalBuilder, suggestedName: string, summary: string): A
   const parts = [summary]
   if (b.blocked.length) {
     parts.push(
-      `${b.blocked.map((r) => r.label).join(' e ')} ${b.blocked.length > 1 ? 'são campos restritos' : 'é um campo restrito'} para a sua função — ${b.blocked.length > 1 ? 'os blocos ficaram bloqueados' : 'o bloco ficou bloqueado'}. Você pode removê-lo ou solicitar acesso.`,
+      `${b.blocked.map((r) => r.label).join(' e ')} ${b.blocked.length > 1 ? 'são campos restritos' : 'é um campo restrito'} para a sua função, então ${b.blocked.length > 1 ? 'os blocos ficaram bloqueados' : 'o bloco ficou bloqueado'}. Você pode removê-lo ou solicitar acesso.`,
     )
   }
   if (low) {
     parts.push(
-      `${low === 1 ? 'Há 1 ponto' : `Há ${low} pontos`} em que não tenho certeza — ${low === 1 ? 'está destacado' : 'estão destacados'} para você revisar.`,
+      `${low === 1 ? 'Há 1 ponto' : `Há ${low} pontos`} em que não tenho certeza. ${low === 1 ? 'Ele está destacado' : 'Eles estão destacados'} para você revisar.`,
     )
   }
   parts.push('Nada é salvo até você decidir.')
@@ -321,7 +321,7 @@ const openOrders: Scenario = ({ text, view }) => {
     b.field('itens.dataLimite', undefined, 'Até quando o item precisa ser entregue.', 'alta')
     b.sort('itens.dataLimite', 'asc', undefined, 'Entregas mais urgentes primeiro.', 'media')
   }
-  const name = `Pedidos em aberto${byClient ? ' por cliente' : ''}${period ? ` — entrega ${PERIOD_LABELS[period]}` : ''}`
+  const name = `Pedidos em aberto${byClient ? ' por cliente' : ''}${period ? ` (entrega ${PERIOD_LABELS[period]})` : ''}`
   const summary = byClient
     ? `Montei uma consulta com os pedidos em aberto${period ? ` cuja entrega vence ${PERIOD_LABELS[period]}` : ''}, uma linha por cliente, somando saldo e valor.`
     : 'Montei uma lista dos pedidos em aberto com saldo e data limite de entrega.'
@@ -398,7 +398,7 @@ const topProducts: Scenario = ({ text, view }) => {
     limit,
     defaultPeriod: 'ultimos_6_meses',
   })
-  const periodText = period ? ` — ${PERIOD_LABELS[period]}` : ''
+  const periodText = period ? ` (${PERIOD_LABELS[period]})` : ''
   const name = limit
     ? `Top ${limit} produtos mais vendidos${periodText}`
     : `Vendas por produto${periodText}`
@@ -427,7 +427,7 @@ const salesBySeller: Scenario = ({ text, view }) => {
   const withCommission = /\bcomiss\w*/.test(text)
   return proposal(
     b,
-    `Vendas por vendedor${withCommission ? ' com comissão' : ''}${period ? ` — ${PERIOD_LABELS[period]}` : ''}`,
+    `Vendas por vendedor${withCommission ? ' com comissão' : ''}${period ? ` (${PERIOD_LABELS[period]})` : ''}`,
     `Montei o total vendido por vendedor${withCommission ? ', com a comissão %' : ''}, sem pedidos cancelados.`,
   )
 }
@@ -470,7 +470,7 @@ const salesByDimension: Scenario = ({ text, view }) => {
   const label = labels.join(' e ')
   return proposal(
     b,
-    `Vendas por ${label}${period ? ` — ${PERIOD_LABELS[period]}` : ''}`,
+    `Vendas por ${label}${period ? ` (${PERIOD_LABELS[period]})` : ''}`,
     `Montei o total vendido por ${label}, sem pedidos cancelados.`,
   )
 }
@@ -491,7 +491,7 @@ const cancelledOrders: Scenario = ({ text, view }) => {
   b.sort('pedidos.data', 'desc', undefined, 'Mais recentes primeiro.', 'alta')
   return proposal(
     b,
-    `Pedidos cancelados${period ? ` — ${PERIOD_LABELS[period]}` : ''}`,
+    `Pedidos cancelados${period ? ` (${PERIOD_LABELS[period]})` : ''}`,
     'Montei a lista de pedidos cancelados para você conferir.',
   )
 }
@@ -757,7 +757,7 @@ function refine(text: string, view: SchemaView, current: QueryDraft): AgentRespo
       notes.push(
         def
           ? `Incluí ${fieldLabel(fieldId)}.`
-          : `${fieldLabel(fieldId)} é restrito para a sua função — o bloco ficou bloqueado.`,
+          : `${fieldLabel(fieldId)} é restrito para a sua função, então o bloco ficou bloqueado.`,
       )
     }
   }

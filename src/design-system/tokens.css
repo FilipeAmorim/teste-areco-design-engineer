@@ -3,7 +3,7 @@
  *
  * Declarados em `@theme` (Tailwind v4): cada variável vira uma CSS variable em :root
  * e também gera utilitários (ex.: --color-primary → bg-primary, text-primary, border-primary).
- * Componentes devem usar apenas estes tokens — nada de cores "soltas".
+ * Componentes devem usar apenas estes tokens, nunca cores "soltas".
  */
 @theme {
   /* Reseta a paleta padrão do Tailwind para forçar o uso dos tokens semânticos. */

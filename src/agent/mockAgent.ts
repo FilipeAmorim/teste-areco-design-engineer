@@ -6,7 +6,7 @@ import { AgentError, type AgentProvider, type AgentRequest, type AgentResponse }
 
 /**
  * Agente simulado, determinístico, sem LLM. Implementa a mesma interface (`AgentProvider`)
- * que um agente real implementaria — trocar por uma API é trocar o provedor.
+ * que um agente real implementaria. Trocar por uma API é trocar o provedor.
  */
 
 export interface MockAgentOptions {
@@ -112,7 +112,7 @@ export const mockAgent = {
   },
 }
 
-/** Lista de campos usados (não bloqueados) — útil para auditoria e testes. */
+/** Lista de campos usados (não bloqueados), útil para auditoria e testes. */
 export function usedFieldIds(draft: QueryDraft): string[] {
   return allBlocks(draft)
     .filter((b) => !b.locked)

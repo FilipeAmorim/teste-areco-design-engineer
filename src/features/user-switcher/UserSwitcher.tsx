@@ -21,7 +21,7 @@ function permissionSummary(userId: string): string {
   return parts.join(' · ')
 }
 
-/** Troca de persona — existe só para demonstrar permissões. */
+/** Troca de persona. Existe só para demonstrar permissões. */
 export function UserSwitcher() {
   const { user, switchUser } = useApp()
   return (
@@ -47,7 +47,7 @@ export function UserSwitcher() {
         onChange={(e) => switchUser(e.target.value)}
         className="h-9 w-auto min-w-0 sm:min-w-56"
         aria-describedby="persona-summary"
-        options={USERS.map((u) => ({ value: u.id, label: `${u.name} — ${u.title}` }))}
+        options={USERS.map((u) => ({ value: u.id, label: `${u.name} · ${u.title}` }))}
       />
       <span id="persona-summary" className="sr-only">
         {permissionSummary(user.id)}

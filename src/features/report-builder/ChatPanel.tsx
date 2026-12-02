@@ -152,7 +152,7 @@ export function ChatPanel() {
               <div className="rounded-lg rounded-tl-sm border border-ai-border bg-surface px-3 py-2 text-sm text-text">
                 <p>
                   Descreva o relatório que você precisa, com suas palavras. Eu proponho a consulta
-                  em blocos — você revisa cada um, vê a prévia e decide se salva.
+                  em blocos, você revisa cada um, vê a prévia e decide se salva.
                 </p>
               </div>
             </div>
@@ -219,7 +219,7 @@ export function ChatPanel() {
         </div>
         <p id="prompt-hint" className="mt-1.5 text-xs text-muted">
           Enter envia, Shift+Enter quebra linha. O assistente vê só os nomes dos campos que você
-          pode acessar — nunca os dados — e não salva nem publica nada.
+          pode acessar (nunca os dados) e não salva nem publica nada.
         </p>
       </form>
     </section>

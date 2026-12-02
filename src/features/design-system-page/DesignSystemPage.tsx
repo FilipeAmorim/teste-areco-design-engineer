@@ -114,7 +114,7 @@ export function DesignSystemPage() {
         </p>
       </div>
 
-      <Section title="Cores" description="Tokens semânticos — nunca use cores soltas.">
+      <Section title="Cores" description="Tokens semânticos. Nunca use cores soltas.">
         {COLOR_GROUPS.map((group) => (
           <div key={group.title}>
             <h3 className="mb-2 text-xs font-semibold text-muted uppercase">{group.title}</h3>
@@ -225,7 +225,7 @@ export function DesignSystemPage() {
             state="ai"
             needsReview
             label="Soma de valor total"
-            detail="Sugerido pela IA · confiança baixa — usei o valor total dos itens"
+            detail="Sugerido pela IA · confiança baixa. Usei o valor total dos itens"
           />
           <Chip state="ai-accepted" label="Cliente" detail="Sugerido pela IA · aceito por você" />
           <Chip state="user" label="UF é SP" detail="Adicionado por você" />

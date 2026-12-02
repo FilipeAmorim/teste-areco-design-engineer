@@ -534,7 +534,7 @@ const REPORT_SEEDS: ReportSeed[] = [
   },
   {
     id: 'r-carteira-diretoria',
-    name: 'Carteira de Pedidos — Diretoria',
+    name: 'Carteira de Pedidos (Diretoria)',
     module: 'Vendas',
     queryId: 'q-carteira',
     ownerId: 'carlos',

@@ -132,8 +132,8 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 
 **Onde precisei corrigir a IA:**
 
-- **Título preso à primeira sugestão:** ao pedir um relatório diferente, a proposta mudava mas o nome não, e nenhum teste cobria o caso. Percebi testando o fluxo no navegador em sequência. Agora o nome sugerido acompanha propostas novas, mas nunca sobrescreve um nome editado pela pessoa — o mesmo princípio do resto da proposta: a IA sugere, mas o que a pessoa definiu não é alterado sem ela. Adicionei testes.
-- **Botões de opção saindo do balão** na resposta de recusa a "apaga os pedidos cancelados". Percebi na revisão visual. Adicionei quebra de linha e largura máxima — um detalhe, mas justamente na mensagem que explica um limite de segurança.
+- **Título preso à primeira sugestão:** ao pedir um relatório diferente, a proposta mudava mas o nome não, e nenhum teste cobria o caso. Percebi testando o fluxo no navegador em sequência. Agora o nome sugerido acompanha propostas novas, mas nunca sobrescreve um nome editado pela pessoa: o mesmo princípio do resto da proposta: a IA sugere, mas o que a pessoa definiu não é alterado sem ela. Adicionei testes.
+- **Botões de opção saindo do balão** na resposta de recusa a "apaga os pedidos cancelados". Percebi na revisão visual. Adicionei quebra de linha e largura máxima. É um detalhe, mas justamente na mensagem que explica um limite de segurança.
 - **Roteiro de vídeo com 17 passos para 10 minutos.** Percebi ao planejar a gravação. Reduzi para 6 blocos focados no problema, no caminho feliz, na segurança e na divisão Pessoa × IA; o roteiro completo continua acima.
 
 **O que não deleguei à IA:**

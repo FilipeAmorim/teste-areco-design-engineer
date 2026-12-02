@@ -54,7 +54,7 @@ Uma de quatro formas, discriminadas por `kind`.
   "kind": "proposal",
   "mode": "new",
   "message": "Montei uma consulta com os pedidos em aberto…",
-  "suggestedName": "Pedidos em aberto por cliente — entrega este mês",
+  "suggestedName": "Pedidos em aberto por cliente (entrega este mês)",
   "blocked": [],
   "draft": {
     "sources": [

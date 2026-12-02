@@ -5,7 +5,7 @@ import { getFieldDefinition, getSource, SCHEMA } from './schema'
 import type { Aggregation, FieldId, FilterBlock, QueryDraft, Schema, SourceId } from './types'
 
 /**
- * Gera o SQL equivalente ao rascunho — APENAS para exibição (visualização avançada).
+ * Gera o SQL equivalente ao rascunho, APENAS para exibição (visualização avançada).
  * O SQL nunca é executado e é sempre uma única instrução SELECT.
  */
 
