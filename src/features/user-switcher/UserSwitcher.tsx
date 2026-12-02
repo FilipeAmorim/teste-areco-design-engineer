@@ -44,11 +44,13 @@ export function UserSwitcher({ compact = false }: { compact?: boolean }) {
       />
       <ul
         id="persona-summary"
-        className={compact ? 'sr-only' : 'flex flex-col gap-0.5 text-xs text-sidebar-muted'}
+        className={
+          compact ? 'sr-only' : 'flex flex-col gap-1 text-xs leading-4 text-sidebar-text/85'
+        }
       >
         {summary.map((s) => (
           <li key={s} className="flex gap-1.5">
-            <span aria-hidden className="text-sidebar-border">
+            <span aria-hidden className="text-sidebar-muted">
               ›
             </span>
             {s}

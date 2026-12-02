@@ -31,7 +31,9 @@ describe('App', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Situação é Aberto')).toBeInTheDocument()
     expect(await screen.findByRole('table', {}, { timeout: 3000 })).toBeInTheDocument()
-    expect(screen.getByDisplayValue(/Pedidos em aberto por cliente/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+      /Pedidos em aberto por cliente/,
+    )
   })
 
   it('salvar exige revisar baixa confiança; Desfazer remove o relatório da lista', async () => {
@@ -80,18 +82,40 @@ describe('App', () => {
       screen.getByRole('button', { name: /Pedidos em aberto por cliente com entrega este mês/ }),
     )
     await screen.findByText(/Montei uma consulta/, {}, { timeout: 3000 })
-    const title = screen.getByLabelText('Nome do relatório')
-    expect(title).toHaveValue('Pedidos em aberto por cliente (entrega este mês)')
+    const title = () => screen.getByRole('heading', { level: 1 })
+    expect(title()).toHaveTextContent('Pedidos em aberto por cliente (entrega este mês)')
 
     await user.type(
       screen.getByLabelText('Descreva o relatório'),
       'vendas por vendedor com comissão{Enter}',
     )
     await screen.findByText(/Montei o total vendido por vendedor/, {}, { timeout: 3000 })
-    expect(title).toHaveValue('Vendas por vendedor com comissão')
+    expect(title()).toHaveTextContent('Vendas por vendedor com comissão')
 
     await user.click(screen.getByRole('button', { name: /Desfazer/ }))
-    expect(title).toHaveValue('Pedidos em aberto por cliente (entrega este mês)')
+    expect(title()).toHaveTextContent('Pedidos em aberto por cliente (entrega este mês)')
+  })
+
+  it('barra de revisão conta o progresso e leva ao ponto que precisa de atenção', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Novo relatório com assistente' }))
+    await user.click(
+      screen.getByRole('button', { name: /Pedidos em aberto por cliente com entrega este mês/ }),
+    )
+    await screen.findByText(/Montei uma consulta/, {}, { timeout: 3000 })
+    const bar = screen.getByRole('progressbar', { name: 'Progresso da revisão' })
+    expect(bar).toHaveAttribute('aria-valuenow', '0')
+    expect(bar).toHaveAttribute('aria-valuemax', '10')
+
+    await user.click(screen.getByRole('button', { name: 'Aceitar "Pedidos"' }))
+    expect(bar).toHaveAttribute('aria-valuenow', '1')
+    // remover também conta como revisado
+    await user.click(screen.getByRole('button', { name: 'Remover "Clientes"' }))
+    expect(bar).toHaveAttribute('aria-valuenow', '2')
+
+    await user.click(screen.getByRole('button', { name: '1 precisa de atenção' }))
+    expect(screen.getByRole('button', { name: 'Aceitar "Soma de valor total"' })).toHaveFocus()
   })
 
   it('trocar para Júlia mostra todos os relatórios', async () => {

@@ -1,17 +1,13 @@
-import { CheckCheck, Layers, Lock, PenLine, Plus } from 'lucide-react'
+import { CheckCheck, Layers, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { AiMark, Banner, Button, EmptyState, Select, Skeleton } from '../../design-system'
-import {
-  allBlocks,
-  isDraftEmpty,
-  lockedBlocks,
-  lowConfidencePending,
-  pendingAiBlocks,
-} from '../../domain/draft'
+import { Banner, Button, EmptyState, Select, Skeleton } from '../../design-system'
+import { allBlocks, isDraftEmpty, lowConfidencePending, pendingAiBlocks } from '../../domain/draft'
 import type { Block, BlockKind, QueryDraft } from '../../domain/types'
 import { useApp } from '../../state/store'
 import { BlockChip } from './BlockChip'
 import { BlockEditorDialog } from './BlockEditorDialog'
+import { ReviewProgress } from './ReviewProgress'
+import { useReviewCounts } from './useReviewCounts'
 import { useBuilder } from './builderContext'
 
 const SECTIONS: {
@@ -113,7 +109,7 @@ export function ProposalPanel() {
 
   const pending = pendingAiBlocks(draft)
   const low = lowConfidencePending(draft)
-  const locked = lockedBlocks(draft)
+  const review = useReviewCounts(draft, builder.state.proposalSeq)
   const highlightOf = (id: string) =>
     diff?.added.includes(id) ? 'added' : diff?.changed.includes(id) ? 'changed' : null
 
@@ -150,48 +146,16 @@ export function ProposalPanel() {
       </div>
 
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
-        <ul aria-label="Legenda" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-          <li className="flex items-center gap-1">
-            <AiMark label={null} /> Sugerido pela IA (a revisar)
-          </li>
-          <li className="flex items-center gap-1">
-            <PenLine aria-hidden className="size-3.5 text-primary" /> Definido por pessoas
-          </li>
-          <li className="flex items-center gap-1">
-            <Lock aria-hidden className="size-3.5 text-locked" /> Bloqueado (sem acesso)
-          </li>
-        </ul>
+        {!isDraftEmpty(draft) && (review.total > 0 || review.locked.length > 0) && (
+          <ReviewProgress
+            counts={review}
+            expandedHelp={builder.state.proposalSeq === builder.state.firstProposalSeq}
+          />
+        )}
 
         {busy && (
           <Banner tone="ai" role="status">
             O assistente está trabalhando. A proposta fica travada até a resposta chegar.
-          </Banner>
-        )}
-        {pending.length > 0 && (
-          <Banner
-            tone="ai"
-            title={`${pending.length} ${pending.length === 1 ? 'sugestão aguarda' : 'sugestões aguardam'} sua revisão`}
-          >
-            Aceite, edite ou remova cada bloco. Passe o mouse no ícone ⓘ para ver por que a IA
-            sugeriu.
-          </Banner>
-        )}
-        {low.length > 0 && (
-          <Banner
-            tone="warning"
-            title={`${low.length} ${low.length === 1 ? 'ponto' : 'pontos'} de baixa confiança`}
-          >
-            A IA não tem certeza nesses blocos (marcados com “Revisar”). Você vai precisar
-            confirmá-los antes de salvar.
-          </Banner>
-        )}
-        {locked.length > 0 && (
-          <Banner
-            tone="locked"
-            title={`${locked.length} ${locked.length === 1 ? 'bloco bloqueado' : 'blocos bloqueados'}`}
-          >
-            Usam campos aos quais você não tem acesso. Não entram na prévia nem podem ser salvos:
-            remova-os ou solicite acesso.
           </Banner>
         )}
 

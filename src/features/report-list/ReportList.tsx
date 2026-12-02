@@ -57,7 +57,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
           <button
             type="button"
             onClick={() => onOpen(r.id)}
-            className="text-left font-semibold text-primary hover:underline"
+            className="text-left font-semibold text-text group-hover/row:text-primary hover:underline"
           >
             {r.name}
           </button>
@@ -96,7 +96,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
       render: (r) => {
         const others = (usage.get(r.queryId) ?? 1) - 1
         return others > 0 ? (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-warning">
+          <span className="inline-flex items-center gap-1 text-xs text-muted">
             <Link2 aria-hidden className="size-3.5" />
             Compartilhada com {others} {others === 1 ? 'outro relatório' : 'outros relatórios'}
           </span>
@@ -118,7 +118,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
   ]
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-2xs font-semibold tracking-wider text-muted uppercase">
@@ -204,6 +204,8 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
             columns={columns}
             rows={filtered}
             rowKey={(r) => r.id}
+            onRowClick={(r) => onOpen(r.id)}
+            rowClassName={() => 'group/row'}
           />
         )}
       </Card>

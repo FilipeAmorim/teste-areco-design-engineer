@@ -9,7 +9,7 @@
  * cantos discretos e pouca sombra. Paleta da Areco: azul-petróleo na navegação e laranja
  * ferrugem na ação principal. A cor da IA (violeta) é reservada e não se mistura com a de ação.
  */
-@theme {
+@theme static {
   /* Reseta a paleta padrão do Tailwind para forçar o uso dos tokens semânticos. */
   --color-*: initial;
 

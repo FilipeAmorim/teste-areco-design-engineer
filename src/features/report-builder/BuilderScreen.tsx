@@ -10,6 +10,7 @@ import { ReviewDialog } from '../report-review/ReviewDialog'
 import { VersionHistoryDialog } from '../report-review/VersionHistoryDialog'
 import { useBuilder } from './builderContext'
 import { ChatPanel } from './ChatPanel'
+import { EditableTitle } from './EditableTitle'
 import { PreviewPanel } from './PreviewPanel'
 import { ProposalPanel } from './ProposalPanel'
 import { useMediaQuery } from './useMediaQuery'
@@ -45,16 +46,7 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
           Relatórios
         </Button>
         <div className="order-last flex min-w-0 basis-full items-center gap-2 sm:order-none sm:basis-0 sm:flex-1">
-          <label htmlFor="report-name" className="sr-only">
-            Nome do relatório
-          </label>
-          <input
-            id="report-name"
-            value={state.name}
-            onChange={(e) => builder.rename(e.target.value)}
-            placeholder="Relatório sem nome"
-            className="min-w-0 flex-1 rounded-md border border-transparent bg-transparent px-2 py-1 text-lg font-semibold text-text placeholder:text-muted hover:border-border focus-visible:border-primary"
-          />
+          <EditableTitle value={state.name} onSave={builder.rename} />
           <span className="hidden shrink-0 items-center gap-2 md:flex">
             {!report && <Badge>Rascunho novo</Badge>}
             {state.createdWithAi && (

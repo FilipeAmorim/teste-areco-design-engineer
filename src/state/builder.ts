@@ -38,6 +38,10 @@ export interface BuilderState {
   diff: DraftDiff | null
   createdWithAi: boolean
   history: QueryDraft[]
+  /** Incrementa a cada proposta nova da IA (reinicia o progresso da revisão). */
+  proposalSeq: number
+  /** Primeira proposta da sessão: só nela a ajuda da revisão aparece expandida. */
+  firstProposalSeq: number | null
 }
 
 export type BuilderAction =
@@ -105,7 +109,14 @@ export function initialBuilderState(): BuilderState {
     diff: null,
     createdWithAi: false,
     history: [],
+    proposalSeq: 0,
+    firstProposalSeq: null,
   }
+}
+
+/** Mantém o que vale para a sessão inteira ao começar ou abrir outro relatório. */
+function carrySession(state: BuilderState) {
+  return { proposalSeq: state.proposalSeq, firstProposalSeq: state.firstProposalSeq }
 }
 
 function withHistory(
@@ -118,10 +129,11 @@ function withHistory(
 export function builderReducer(state: BuilderState, action: BuilderAction): BuilderState {
   switch (action.type) {
     case 'new':
-      return { ...initialBuilderState(), active: true }
+      return { ...initialBuilderState(), ...carrySession(state), active: true }
     case 'open':
       return {
         ...initialBuilderState(),
+        ...carrySession(state),
         active: true,
         reportId: action.reportId,
         baseDraft: action.draft,
@@ -136,9 +148,12 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       return { ...state, messages: [...state.messages, action.message], status: 'thinking' }
     case 'agent_message':
       return { ...state, messages: [...state.messages, action.message], status: 'idle' }
-    case 'agent_proposal':
+    case 'agent_proposal': {
+      const seq = action.mode === 'new' ? state.proposalSeq + 1 : state.proposalSeq
       return {
         ...state,
+        proposalSeq: seq,
+        firstProposalSeq: state.firstProposalSeq ?? (action.mode === 'new' ? seq : null),
         ...withHistory(state, action.draft),
         messages: [...state.messages, action.message],
         status: 'idle',
@@ -150,6 +165,7 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
             ? action.suggestedName
             : state.name,
       }
+    }
     case 'restore_proposal':
       return {
         ...state,

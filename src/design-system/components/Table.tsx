@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { Fragment, type MouseEvent, type ReactNode } from 'react'
 import { cx } from './cx'
 
 export interface TableColumn<Row> {
@@ -18,6 +18,13 @@ export interface TableProps<Row> {
   showCaption?: boolean
   className?: string
   rowClassName?: (row: Row) => string | undefined
+  /**
+   * Linha inteira clicável (atalho de mouse). A ação também precisa existir num controle
+   * acessível dentro da linha (ex.: o nome como botão), para quem usa teclado.
+   */
+  onRowClick?: (row: Row) => void
+  /** Agrupa linhas consecutivas com um cabeçalho (ex.: eventos por dia). */
+  groupBy?: (row: Row) => string
 }
 
 export function Table<Row>({
@@ -28,6 +35,8 @@ export function Table<Row>({
   showCaption,
   className,
   rowClassName,
+  onRowClick,
+  groupBy,
 }: TableProps<Row>) {
   const hasFooter = columns.some((c) => c.footer !== undefined)
   return (
@@ -53,27 +62,54 @@ export function Table<Row>({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, i) => (
-            <tr
-              key={rowKey(row, i)}
-              className={cx(
-                'border-b border-border last:border-0 hover:bg-bg',
-                rowClassName?.(row),
-              )}
-            >
-              {columns.map((c) => (
-                <td
-                  key={c.key}
+          {rows.map((row, i) => {
+            const group = groupBy?.(row)
+            const newGroup = group !== undefined && (i === 0 || groupBy?.(rows[i - 1]) !== group)
+            const click = onRowClick
+              ? (e: MouseEvent<HTMLTableRowElement>) => {
+                  // cliques em controles da própria linha seguem o caminho deles
+                  if ((e.target as HTMLElement).closest('button, a, input, select')) return
+                  onRowClick(row)
+                }
+              : undefined
+            return (
+              <Fragment key={rowKey(row, i)}>
+                {newGroup && (
+                  <tr className="bg-surface-muted">
+                    <th
+                      scope="colgroup"
+                      colSpan={columns.length}
+                      className="border-b border-border px-3 py-1.5 text-left text-xs font-semibold text-text"
+                    >
+                      {group}
+                    </th>
+                  </tr>
+                )}
+                <tr
+                  onClick={click}
                   className={cx(
-                    'px-3 py-1.5 align-top text-text',
-                    c.align === 'right' && 'text-right tabular-nums',
+                    'border-b border-border transition-colors last:border-0',
+                    onRowClick
+                      ? 'cursor-pointer hover:bg-primary-soft/60'
+                      : 'hover:bg-surface-muted',
+                    rowClassName?.(row),
                   )}
                 >
-                  {c.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
+                  {columns.map((c) => (
+                    <td
+                      key={c.key}
+                      className={cx(
+                        'px-3 py-1.5 align-top text-text',
+                        c.align === 'right' && 'text-right tabular-nums',
+                      )}
+                    >
+                      {c.render(row)}
+                    </td>
+                  ))}
+                </tr>
+              </Fragment>
+            )
+          })}
         </tbody>
         {hasFooter && (
           <tfoot className="sticky bottom-0 bg-surface-muted">

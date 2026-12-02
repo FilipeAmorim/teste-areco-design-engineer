@@ -67,18 +67,22 @@ function Sidebar({
   screen,
   go,
   collapsed,
+  animate,
   onToggle,
 }: {
   screen: Screen
   go: (s: Screen) => void
   collapsed: boolean
+  /** Anima a largura só quando a pessoa alterna o menu (evita deslocar a tela ao navegar). */
+  animate: boolean
   onToggle: () => void
 }) {
   const { user } = useApp()
   return (
     <aside
       className={cx(
-        'flex shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-text transition-[width] duration-(--duration-slow) ease-standard',
+        'flex shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-text',
+        animate && 'transition-[width] duration-(--duration-slow) ease-standard',
         collapsed ? 'w-16' : 'w-60',
       )}
     >
@@ -140,7 +144,7 @@ function Sidebar({
           type="button"
           onClick={onToggle}
           aria-expanded={!collapsed}
-          className="flex h-8 w-full items-center gap-3 rounded-md px-3 text-xs whitespace-nowrap text-sidebar-muted transition-colors hover:bg-sidebar-raised/60 hover:text-inverse [&_svg]:size-4 [&_svg]:shrink-0"
+          className="flex h-9 w-full items-center gap-3 rounded-md px-3 text-sm whitespace-nowrap text-sidebar-muted transition-colors hover:bg-sidebar-raised/60 hover:text-inverse [&_svg]:size-4 [&_svg]:shrink-0"
         >
           {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
           {collapsed ? <span className="sr-only">Expandir menu</span> : 'Recolher menu'}
@@ -267,6 +271,7 @@ function Shell() {
           screen={screen}
           go={go}
           collapsed={collapsed}
+          animate={menuPref?.screen === screen}
           onToggle={() => setMenuPref({ screen, collapsed: !collapsed })}
         />
       ) : (

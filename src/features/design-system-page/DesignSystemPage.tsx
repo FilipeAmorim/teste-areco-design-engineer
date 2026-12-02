@@ -122,7 +122,7 @@ export function DesignSystemPage() {
   const [choice, setChoice] = useState('a')
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 p-4 sm:p-6">
       <div>
         <p className="text-2xs font-semibold tracking-wider text-muted uppercase">
           Referência · Tokens e componentes

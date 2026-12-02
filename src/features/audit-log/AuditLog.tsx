@@ -10,11 +10,22 @@ import {
   type TableColumn,
   type Tone,
 } from '../../design-system'
-import { formatDateTime } from '../../domain/dates'
 import { getUser, USERS } from '../../domain/permissions'
 import type { AuditEvent, AuditType } from '../../domain/types'
 import { AUDIT_LABELS, SENSITIVE_AUDIT_TYPES } from '../../state/audit'
 import { useApp } from '../../state/store'
+
+/** Cabeçalho do grupo: "Hoje", "Ontem" ou a data. */
+function dayLabel(iso: string): string {
+  const day = new Date(iso)
+  const today = new Date()
+  const sameDay = (a: Date, b: Date) => a.toDateString() === b.toDateString()
+  if (sameDay(day, today)) return 'Hoje'
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  if (sameDay(day, yesterday)) return 'Ontem'
+  return day.toLocaleDateString('pt-BR')
+}
 
 function toneFor(type: AuditType): Tone {
   if (type === 'sobrescrita' || type === 'recusa_acao_perigosa') return 'danger'
@@ -40,9 +51,11 @@ export function AuditLog() {
   const columns: TableColumn<AuditEvent>[] = [
     {
       key: 'at',
-      header: 'Quando',
+      header: 'Hora',
       render: (e) => (
-        <span className="text-xs whitespace-nowrap text-muted">{formatDateTime(e.at)}</span>
+        <span className="text-xs whitespace-nowrap text-muted tabular-nums">
+          {new Date(e.at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+        </span>
       ),
     },
     {
@@ -55,9 +68,11 @@ export function AuditLog() {
             <div className="flex items-center gap-1 font-medium">
               {u?.name ?? e.userId}
               {e.highlighted && (
-                <Badge tone="warning" icon={<Star />}>
-                  Destaque
-                </Badge>
+                <Star
+                  role="img"
+                  aria-label="Ação de consultora de implantação"
+                  className="size-3.5 fill-info text-info"
+                />
               )}
             </div>
             <div className="text-xs text-muted">{u?.title}</div>
@@ -78,15 +93,15 @@ export function AuditLog() {
   ]
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
+    <div className="mx-auto flex w-full max-w-[1320px] flex-col gap-5 p-4 sm:p-6">
       <div>
         <p className="text-2xs font-semibold tracking-wider text-muted uppercase">
           Segurança · Registro de eventos
         </p>
         <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text">Auditoria</h1>
         <p className="mt-1 text-sm text-muted">
-          Tudo o que a IA propôs e tudo o que as pessoas decidiram. Ações da consultora de
-          implantação aparecem em destaque.
+          Tudo o que a IA propôs e tudo o que as pessoas decidiram, agrupado por dia. Ações da
+          consultora de implantação ficam com fundo destacado e uma estrela.
         </p>
       </div>
       <Card>
@@ -136,7 +151,8 @@ export function AuditLog() {
             columns={columns}
             rows={events}
             rowKey={(e) => e.id}
-            rowClassName={(e) => (e.highlighted ? 'bg-warning-soft/60' : undefined)}
+            rowClassName={(e) => (e.highlighted ? 'bg-info-soft' : undefined)}
+            groupBy={(e) => dayLabel(e.at)}
           />
         )}
       </Card>
