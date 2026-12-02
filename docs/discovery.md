@@ -1,5 +1,11 @@
 # Discovery: relatórios sem depender de consultor
 
+## Por que escolhi este problema
+
+<!-- REESCREVER COM MINHAS PALAVRAS -->
+
+Trabalho com ERPs e sistemas financeiros há mais de quatro anos (Sense Inteligência Financeira, Accionar e RadiusNet). Ao assistir ao vídeo de demonstração, o fluxo de criação de relatórios foi o que mais me chamou atenção: é onde a distância entre quem conhece o negócio e quem domina a ferramenta fica mais visível, e onde um erro pode afetar o trabalho de outras pessoas sem que ninguém perceba. Por isso escolhi esse ponto para trazer a IA, com a pessoa no controle.
+
 ## Contexto
 
 A plataforma fica entre o banco de dados da empresa e o ERP. Com ela, a empresa cria telas, campos, consultas que viram relatórios, automações e permissões sem programar. O propósito declarado é **autonomia sem abrir mão da segurança**: permissões, auditoria e integridade dos dados.
