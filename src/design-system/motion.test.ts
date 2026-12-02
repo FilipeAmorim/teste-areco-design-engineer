@@ -39,4 +39,13 @@ describe('tokens de movimento', () => {
     const durations = [...tokens.matchAll(/--duration-\w+:\s*(\d+)ms/g)].map((m) => Number(m[1]))
     expect(Math.max(...durations)).toBeLessThanOrEqual(400)
   })
+
+  it('animações de entrada não seguram o elemento depois de terminar (evita texto embaçado)', () => {
+    const entries = [...tokens.matchAll(/--animate-([\w-]+):([^;]+);/g)]
+    expect(entries.length).toBeGreaterThan(10)
+    for (const [, name, value] of entries) {
+      if (/(-out|-out-up)$/.test(name) || /infinite/.test(value)) continue
+      expect(value, `--animate-${name}`).not.toMatch(/(both|forwards)/)
+    }
+  })
 })

@@ -50,7 +50,7 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
           <span className="hidden shrink-0 items-center gap-2 md:flex">
             {!report && <Badge>Rascunho novo</Badge>}
             {state.createdWithAi && (
-              <Badge tone="ai" icon={<AiMark label={null} className="h-3.5 px-0.5 text-[9px]" />}>
+              <Badge tone="ai" icon={<AiMark label={null} />}>
                 Com assistente
               </Badge>
             )}

@@ -120,29 +120,31 @@
   --default-transition-duration: var(--duration-fast);
   --default-transition-timing-function: var(--ease-standard);
 
+  /* Entradas usam fill-mode backwards: o estado inicial vale durante o atraso e, ao terminar,
+     o elemento é liberado (com both/forwards ele fica numa camada composta e o texto embaça). */
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
   --animate-typing: typing 1s var(--ease-standard) infinite;
-  --animate-fade-in: fade-in var(--duration-base) var(--ease-standard) both;
-  --animate-fade-only: fade-only var(--duration-base) var(--ease-standard) both;
-  --animate-tab-in: fade-only var(--duration-fast) var(--ease-standard) both;
-  --animate-screen-in: screen-in var(--duration-slow) var(--ease-standard) both;
-  --animate-chip-in: chip-in var(--duration-base) var(--ease-standard) both;
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-standard) backwards;
+  --animate-fade-only: fade-only var(--duration-base) var(--ease-standard) backwards;
+  --animate-tab-in: fade-only var(--duration-fast) var(--ease-standard) backwards;
+  --animate-screen-in: screen-in var(--duration-slow) var(--ease-standard) backwards;
+  --animate-chip-in: chip-in var(--duration-base) var(--ease-standard) backwards;
   --animate-collapse-out: collapse-out var(--duration-slow) var(--ease-exit) forwards;
   --animate-glow-added: glow-added 900ms var(--ease-standard);
   --animate-glow-changed: glow-changed 900ms var(--ease-standard);
   --animate-pop: pop var(--duration-base) var(--ease-standard);
   --animate-flash: flash 800ms var(--ease-standard);
-  --animate-overlay-in: fade-only var(--duration-base) var(--ease-standard) both;
+  --animate-overlay-in: fade-only var(--duration-base) var(--ease-standard) backwards;
   --animate-overlay-out: fade-out var(--duration-fast) var(--ease-exit) forwards;
-  --animate-dialog-in: dialog-in var(--duration-base) var(--ease-standard) both;
+  --animate-dialog-in: dialog-in var(--duration-base) var(--ease-standard) backwards;
   --animate-dialog-out: dialog-out var(--duration-fast) var(--ease-exit) forwards;
-  --animate-drawer-in: drawer-in var(--duration-slow) var(--ease-standard) both;
+  --animate-drawer-in: drawer-in var(--duration-slow) var(--ease-standard) backwards;
   --animate-drawer-out: drawer-out var(--duration-base) var(--ease-exit) forwards;
-  --animate-popover-in: popover-in var(--duration-base) var(--ease-standard) both;
+  --animate-popover-in: popover-in var(--duration-base) var(--ease-standard) backwards;
   --animate-popover-out: popover-out var(--duration-fast) var(--ease-exit) forwards;
-  --animate-popover-in-up: popover-in-up var(--duration-base) var(--ease-standard) both;
+  --animate-popover-in-up: popover-in-up var(--duration-base) var(--ease-standard) backwards;
   --animate-popover-out-up: popover-out-up var(--duration-fast) var(--ease-exit) forwards;
-  --animate-toast-in: toast-in var(--duration-slow) var(--ease-standard) both;
+  --animate-toast-in: toast-in var(--duration-slow) var(--ease-standard) backwards;
   --animate-toast-out: fade-out var(--duration-base) var(--ease-exit) forwards;
 }
 

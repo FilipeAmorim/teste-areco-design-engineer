@@ -56,7 +56,7 @@ export function ReviewProgress({
   const percent = total ? Math.round((reviewed / total) * 100) : 0
 
   return (
-    <div className="sticky top-0 z-10 -mx-4 -mt-4 border-b border-border bg-surface/95 px-4 py-2.5 backdrop-blur-sm">
+    <div className="sticky top-0 z-10 -mx-4 -mt-4 border-b border-border bg-surface px-4 py-2.5">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <p
@@ -137,7 +137,7 @@ export function ReviewProgress({
         </Tooltip>
       </div>
       {expandedHelp && (
-        <div className="mt-2 flex animate-fade-in flex-col gap-1.5 rounded-sm border-l-[3px] border-ai bg-ai-soft px-3 py-2 text-xs text-text">
+        <div className="mt-2 flex flex-col gap-1.5 rounded-sm border-l-[3px] border-ai bg-ai-soft px-3 py-2 text-[13px] leading-5 text-text">
           <p>{HELP}</p>
           <div className="text-muted">
             <Legend />

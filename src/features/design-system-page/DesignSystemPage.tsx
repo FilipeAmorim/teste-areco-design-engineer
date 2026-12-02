@@ -199,7 +199,7 @@ export function DesignSystemPage() {
                 key={r}
                 className={`flex size-16 items-center justify-center border border-border-strong bg-surface-muted ${r}`}
               >
-                <span className="font-mono text-[10px] text-muted">
+                <span className="font-mono text-[11px] text-muted">
                   {r.replace('rounded-', '')}
                 </span>
               </div>
@@ -211,7 +211,7 @@ export function DesignSystemPage() {
                 key={s}
                 className={`flex h-14 w-24 items-center justify-center rounded-md bg-surface ${s}`}
               >
-                <span className="font-mono text-[10px] text-muted">{s}</span>
+                <span className="font-mono text-[11px] text-muted">{s}</span>
               </div>
             ))}
           </div>

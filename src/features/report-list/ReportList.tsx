@@ -83,7 +83,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
             </Badge>
           )}
           {r.createdWithAi && (
-            <Badge tone="ai" icon={<AiMark label={null} className="h-3.5 px-0.5 text-[9px]" />}>
+            <Badge tone="ai" icon={<AiMark label={null} />}>
               Criado com IA
             </Badge>
           )}

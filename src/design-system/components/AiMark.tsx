@@ -22,7 +22,7 @@ export function AiMark({
       aria-label={label ?? undefined}
       aria-hidden={label ? undefined : true}
       className={cx(
-        'inline-flex h-4 shrink-0 items-center rounded-sm border px-1 font-mono text-[10px] leading-none font-semibold tracking-wider',
+        'inline-flex h-4 shrink-0 items-center rounded-sm border px-1 font-mono text-[11px] leading-none font-semibold tracking-wide',
         variant === 'solid' && 'border-ai bg-ai text-inverse',
         variant === 'outline' && 'border-ai-border bg-ai-soft text-ai',
         variant === 'muted' && 'border-border-strong bg-surface text-muted',
