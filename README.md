@@ -2,11 +2,11 @@
 
 > Protótipo não oficial, criado como resposta ao desafio de produto do processo seletivo da Areco. Marca e cores usadas apenas para contextualizar a proposta; todos os dados são fictícios.
 
-<!-- REESCREVER COM MINHAS PALAVRAS -->
+Escolhi trabalhar em cima da criação de relatórios. No vídeo de demonstração do produto, foi o fluxo que mais me chamou atenção: para montar um relatório simples, a pessoa precisa conhecer tabelas, relacionamentos e passar por várias telas técnicas. Já trabalhei bastante com ERPs e sei que, na prática, isso vira chamado para o consultor.
 
-A pessoa descreve o relatório em linguagem natural. Um agente de IA propõe a consulta em **blocos de negócio** (fontes, campos, filtros, agrupamento, ordenação), cada um com o motivo da escolha. A pessoa revisa bloco a bloco, confere uma prévia com dados fictícios e **só ela** decide salvar, sobrescrever ou publicar.
+A ideia aqui é simples: a pessoa escreve o que precisa, do jeito dela, e um agente de IA monta a consulta em **blocos de negócio** (de onde vêm os dados, quais colunas, filtros, agrupamento e ordenação), explicando por que sugeriu cada um. A pessoa revisa bloco a bloco, confere uma prévia com dados fictícios e **só ela** decide salvar, sobrescrever ou publicar.
 
-**Vídeo da demonstração:** [LINK DO VÍDEO]
+**Vídeo da demonstração:** [assistir no Google Drive](https://drive.google.com/file/d/1NDCdRA-66VzFjrvoLW6C_c6S8y9unUi_/view?usp=sharing)
 
 > Protótipo funcional em React + TypeScript + Tailwind, com dados fictícios e sem back-end. O agente é simulado (determinístico) e implementa a mesma interface que um LLM real implementaria.
 
@@ -120,12 +120,12 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 
 ## Como usei IA
 
-<!-- REESCREVER COM MINHAS PALAVRAS -->
+Usei IA em praticamente todas as etapas, mas sempre com revisão minha. O Claude me ajudou a analisar o vídeo do produto, organizar o discovery e transformar a proposta num prompt bem detalhado para o Claude Code, que fez a implementação. Depois eu rodei, testei o fluxo de ponta a ponta, encontrei problemas e pedi as correções. Abaixo está o que cada ferramenta fez e onde precisei corrigir.
 
 **Ferramentas:**
 
 - **Claude Code (Anthropic):** implementação do protótipo, testes e primeira versão da documentação, a partir de um prompt detalhado que escrevi.
-- **Claude (chat):** análise do vídeo de demonstração do produto, apoio no discovery e na formulação da proposta, escrita do prompt de implementação e revisão do resultado (rodando os testes e o build e testando o fluxo no navegador).
+- **Claude (chat):** análise do vídeo de demonstração do produto, apoio no discovery e na formulação da proposta, escrita do prompt de implementação, revisão do resultado e montagem do vídeo.
 
 **O que o Claude Code gerou, a partir de um prompt detalhado que escrevi:**
 
@@ -139,16 +139,14 @@ A lógica de domínio não conhece React e é toda testada isoladamente.
 
 **Onde precisei corrigir a IA:**
 
-- **Título preso à primeira sugestão:** ao pedir um relatório diferente, a proposta mudava mas o nome não, e nenhum teste cobria o caso. Percebi testando o fluxo no navegador em sequência. Agora o nome sugerido acompanha propostas novas, mas nunca sobrescreve um nome editado pela pessoa: o mesmo princípio do resto da proposta: a IA sugere, mas o que a pessoa definiu não é alterado sem ela. Adicionei testes.
+- **Título preso à primeira sugestão:** ao pedir um relatório diferente, a proposta mudava mas o nome não, e nenhum teste cobria o caso. Percebi testando o fluxo no navegador em sequência. Agora o nome sugerido acompanha propostas novas, mas nunca sobrescreve um nome editado pela pessoa. É o mesmo princípio do resto da proposta: a IA sugere, mas o que a pessoa definiu não é alterado sem ela. Adicionei testes.
 - **Botões de opção saindo do balão** na resposta de recusa a "apaga os pedidos cancelados". Percebi na revisão visual. Adicionei quebra de linha e largura máxima. É um detalhe, mas justamente na mensagem que explica um limite de segurança.
-- **Roteiro de vídeo com 17 passos para 10 minutos.** Percebi ao planejar a gravação. Reduzi para 6 blocos focados no problema, no caminho feliz, na segurança e na divisão Pessoa × IA; o roteiro completo continua acima.
 
 **O que não deleguei à IA:**
 
 - A decisão final sobre o problema e a proposta: a IA ajudou a analisar o vídeo e levantar opções, e eu escolhi focar em relatórios porque é onde a dependência do consultor e o risco de quebrar outros relatórios aparecem mais claramente.
 - A aprovação da divisão Pessoa × IA e dos limites de segurança (agente só vê o esquema, só leitura, salvar e publicar como decisões humanas).
 - A revisão do resultado: rodar testes, build e o fluxo completo, e decidir o que precisava ser corrigido.
-- A gravação e a narração do vídeo.
 - O entendimento do código entregue: revisei as partes de segurança (`enforceVisibleSchema`, `assertReadOnlySql`, `permissions.ts`, `impact.ts`) e o Desfazer antes de entregar.
 
 Detalhes em [docs/uso-de-ia.md](docs/uso-de-ia.md).
