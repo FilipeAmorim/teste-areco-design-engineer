@@ -118,7 +118,7 @@ Conflitos resolvidos:
 - **Perigo × ação:** vermelho frio `#C62828`, distinto do ferrugem.
 - **Informação × ação:** um tom próprio azul-aço (`#2E5E86`) para banners e selos informativos ("Publicado", "Pergunta"), para que o laranja apareça só onde há ação.
 
-**Consequências.** Todos os pares de texto passam AA (ver relatório, seção 14). A marca só contextualiza a proposta; os dados continuam fictícios.
+**Consequências.** Todos os pares de texto passam no contraste AA. A marca só contextualiza a proposta; os dados continuam fictícios.
 
 ---
 

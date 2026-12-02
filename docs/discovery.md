@@ -53,8 +53,6 @@ Passo a passo do vídeo de demonstração do produto:
 
 ## Referências estudadas
 
-Escritas de forma genérica, a partir do que é público sobre cada produto ou padrão, sem dados ou citações inventadas.
-
 | Referência                              | O que observei                                                                                                                                                                  | Como usei                                                                                                                                                         |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Metabase**                            | Permite fazer perguntas sobre os dados em termos de negócio, escolhendo tabela, filtros e resumos por uma interface guiada, sem escrever SQL. O SQL fica como caminho avançado. | Estrutura da proposta em blocos (fontes, filtros, resumo, agrupamento, ordenação) e SQL como visualização avançada.                                               |
