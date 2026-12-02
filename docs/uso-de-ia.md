@@ -17,7 +17,7 @@ A partir de um prompt com o problema, a proposta, a divisão Pessoa × IA, a sta
 - Dados fictícios com semente fixa.
 - Agente simulado com os roteiros pedidos (proposta, refinamento com diff, ambiguidade, campo bloqueado, recusa de ação perigosa, não entendido) e a interface `AgentProvider`.
 - Telas: lista de relatórios, construtor em 3 áreas, revisão e salvamento, histórico de versões, auditoria e página do design system.
-- 109 testes automatizados.
+- 116 testes automatizados.
 - README, discovery, decisões, contrato do agente e este documento.
 
 ## Onde precisei corrigir e por quê

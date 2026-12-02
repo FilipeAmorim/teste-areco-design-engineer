@@ -7,7 +7,7 @@ Protótipo funcional de **"Relatório por conversa, com prévia verificável"** 
 - A pessoa descreve o relatório. Um **agente simulado e determinístico** propõe a consulta em blocos de negócio, cada um com motivo e grau de confiança. A pessoa aceita, edita ou remove cada bloco (inclusive sem IA, por um editor manual que só lista campos permitidos) e vê uma **prévia** com totais.
 - **Segurança no desenho:** o agente recebe só o esquema permitido à persona, nunca dados. Campos restritos viram blocos bloqueados, com "Solicitar acesso". O SQL é sempre um `SELECT` validado. Salvar, sobrescrever e publicar são decisões humanas, com análise de impacto, confirmação forte, Desfazer e auditoria.
 - **Três personas** (Ana, Carlos, Júlia) demonstram permissões diferentes. Há histórico de versões com restauração, painel de auditoria filtrável e página de design system.
-- **Qualidade:** 109 testes passando; build sem erros nem avisos de TypeScript; lint (oxlint) sem avisos; contraste AA verificado nos pares de cor principais.
+- **Qualidade:** 116 testes passando; build sem erros nem avisos de TypeScript; lint (oxlint) sem avisos; contraste AA verificado nos pares de cor principais.
 - **Documentação:** README, discovery, decisões (8 ADRs), contrato JSON do agente e template de uso de IA.
 
 ## 2. Ambiente (versões efetivamente instaladas)
@@ -166,28 +166,28 @@ Verificação visual: `vite preview` + capturas de tela com o Chrome local em mo
 | Discovery                 | ✅  | `docs/discovery.md`                                                                                                                                                                                                                                                                        |
 | Decisões                  | ✅  | `docs/decisoes.md` (8 ADRs)                                                                                                                                                                                                                                                                |
 | Uso de IA                 | ✅  | Seção no README + `docs/uso-de-ia.md`, preenchidos (ver item 12)                                                                                                                                                                                                                           |
-| Testes                    | ✅  | 109 testes em 13 arquivos                                                                                                                                                                                                                                                                  |
+| Testes                    | ✅  | 116 testes em 15 arquivos                                                                                                                                                                                                                                                                  |
 
 ## 6. Resultado dos testes e do build
 
 ```
 npm test
- Test Files  13 passed (13)
-      Tests  109 passed (109)
+ Test Files  15 passed (15)
+      Tests  116 passed (116)
    Duration  ~16s
 
 npm run build   (tsc -b && vite build)
 ✓ 2258 modules transformed.
 dist/index.html                   0.49 kB │ gzip:   0.33 kB
-dist/assets/index-*.css          36.63 kB │ gzip:   7.84 kB
-dist/assets/index-*.js          398.17 kB │ gzip: 123.00 kB
+dist/assets/index-*.css          44.82 kB │ gzip:   8.96 kB
+dist/assets/index-*.js          408.72 kB │ gzip: 126.21 kB
 ✓ built in ~0.9s          (0 erros, 0 avisos de TypeScript)
 
 npm run lint    (oxlint)  → sem avisos
 npx prettier --check .    → todos os arquivos formatados
 ```
 
-Distribuição: permissões 23 · SQL 6 · execução 8 · impacto 4 · dados 6 · agente 29 · operações/reducer 8 · nome no construtor 5 · Toast 2 · revisão 5 · confirmação 2 · Select 4 · integração 7. Os volumes exatos dos dados fictícios são conferidos em `fixtures.test.ts`.
+Distribuição: permissões 23 · SQL 6 · execução 8 · impacto 4 · dados 6 · agente 29 · operações/reducer 8 · nome no construtor 5 · título editável 2 · Toast 3 · Select 4 · movimento 3 · revisão 5 · confirmação 2 · integração 8. Os volumes exatos dos dados fictícios são conferidos em `fixtures.test.ts`.
 
 ## 7. Roteiro do vídeo (até 10 min)
 
@@ -232,7 +232,7 @@ Versão enxuta para a gravação. O roteiro de demonstração completo, passo a 
 - **Verificação visual** feita por capturas em 1440 px e 390 px no Chrome. Não testei Firefox nem Safari.
 - **No jsdom**, o botão de navegação "Relatórios" tem nome acessível duplicado, porque o jsdom não aplica as classes responsivas que escondem um dos rótulos. Nos navegadores só um rótulo fica ativo por vez.
 - **Datas relativas** usam a referência fixa de 01/12/2026, não a data real.
-- **Bundle de 398 kB** (123 kB gzip), sem divisão de código, mais cerca de 160 kB de fontes IBM Plex (woff2, só o subconjunto latino).
+- **Bundle de 409 kB** (126 kB gzip), sem divisão de código, mais cerca de 160 kB de fontes IBM Plex (woff2, só o subconjunto latino).
 
 ## 10. Próximos passos (priorizados)
 
@@ -297,3 +297,74 @@ Pedido do candidato após a revisão: remover travessões, deixar o front menos 
 Verificado com capturas em 1440 px e 390 px (lista, dropdown aberto, construtor com trilho recolhido, revisão, lista de persona, auditoria) sem erros no console.
 
 Limitações desta rodada: o trilho recolhido não mostra o seletor de persona (o botão com a inicial expande o menu para trocar); a View Transitions API não existe em navegadores antigos, que usam a animação alternativa; não testei a nova lista com leitor de tela real.
+
+## 14. Ajustes de toast, identidade visual, animações e refinamentos
+
+O pedido chamava esta seção de "13", mas esse número já era usado pela revisão visual anterior; por isso ela é a 14.
+
+### 14.1 Toast sobre o painel "Revisar e salvar" (`0b90315`)
+
+Escolha: a opção mais simples que funciona em qualquer largura. Em 390 px a gaveta ocupa a tela toda, então nenhuma posição alternativa ficaria livre. Ao abrir qualquer diálogo, **toasts informativos são dispensados** e **toasts com Desfazer ficam suspensos**: invisíveis (`visibility: hidden`, sem receber clique), com o tempo e a barra pausados. Eles voltam ao fechar o diálogo, então o Desfazer não se perde. A pilha de diálogos virou um store observável (`dialogStack.ts`) usado pelo Dialog e pelo ToastProvider. Um teste de componente cobre dispensa, suspensão (30 s sem expirar) e retorno. Verificado no navegador em 1440 e 390 px, inclusive com teste de clique real no centro dos botões do rodapé.
+
+### 14.2 Identidade visual da Areco (`fcfefd7`, ADR-09)
+
+- Logo em `src/assets/logo-areco.svg` (original: favicon e página do design system) e `logo-areco-light.svg` (só o gradiente `paint2` trocado por `#FFFFFF → #D9DCDF`, geometria intacta), usado no menu expandido, recolhido e no celular, com `alt="Areco"`. O arquivo não estava na raiz do projeto; usei a cópia anexada à conversa, de conteúdo idêntico.
+- Paleta: primário `#B44E26` (hover `#9A4220`, forte `#853E26`, suaves `#FBEFEA` e `#F3D9CE`), menu `#1C272F`, ardósia `#4A576B`, cinzas do logo. A IA continua violeta `#5B33B6`.
+- Conflitos: o aviso virou amarelo-ocre (`#946200` em texto e no selo "Revisar"; `#B7791F` só em bordas, porque como texto dá 3,64:1). O perigo virou `#C62828`. Criei um tom **info** azul-aço `#2E5E86` para banners e selos informativos ("Publicado", "Pergunta"), para o laranja aparecer só onde há ação. O destaque sobre o menu escuro usa `#E2B65A` (o `#B7791F` daria 4,18:1).
+- Aviso no menu: "Protótipo não oficial · desafio do processo seletivo", com ponto médio em vez de travessão, seguindo o pedido anterior de remover travessões. Linha de aviso no README.
+- Todos os tokens passam a ser emitidos (`@theme static`). Antes, cores não usadas em utilitários não chegavam ao CSS e apareciam brancas na página do design system.
+
+Contrastes recalculados (WCAG; texto normal exige 4,5:1):
+
+| Par                                                       | Contraste |
+| --------------------------------------------------------- | --------- |
+| branco / primário `#B44E26`                               | 5,17:1    |
+| branco / hover `#9A4220`                                  | 6,62:1    |
+| primário / branco (links)                                 | 5,17:1    |
+| primário / `#FBEFEA`                                      | 4,59:1    |
+| `#853E26` / `#FBEFEA` (selo primário)                     | 6,87:1    |
+| branco / menu `#1C272F`                                   | 15,21:1   |
+| `#A9ACAF` / menu                                          | 6,67:1    |
+| `#A9ACAF` / item ativo `#2B3944`                          | 5,20:1    |
+| resumo da persona (branco a 85%) / menu                   | 11,38:1   |
+| destaque `#E2B65A` / menu                                 | 8,02:1    |
+| texto `#1C272F` / fundo `#EFF2F4`                         | 13,53:1   |
+| secundário `#4B5969` / fundo                              | 6,37:1    |
+| aviso `#946200` / branco (e branco / aviso, selo Revisar) | 5,24:1    |
+| aviso / `#FFF7DB`                                         | 4,89:1    |
+| perigo `#C62828` / branco                                 | 5,62:1    |
+| perigo / `#FDECEC`                                        | 4,92:1    |
+| info `#2E5E86` / branco                                   | 6,86:1    |
+| info / `#EAF1F7`                                          | 6,02:1    |
+| IA `#5B33B6` / `#F4F0FC`                                  | 7,22:1    |
+| branco / IA                                               | 8,10:1    |
+| sucesso / `#E8F3EC`                                       | 5,70:1    |
+| branco / sucesso (selo Novo)                              | 6,48:1    |
+
+### 14.3 Movimento (`18d7fc2`, ADR-10)
+
+Tokens: `--duration-fast` 120 ms, `--duration-base` 180 ms, `--duration-slow` 240 ms, `--ease-standard` `cubic-bezier(0.2, 0, 0, 1)` e `--ease-exit`; as transições padrão do Tailwind também usam os tokens. Só CSS, sem biblioteca. Com `prefers-reduced-motion: reduce`, as durações vão a 0, o que é verificado por teste (`motion.test.ts`) e no Chrome com a preferência emulada: chip com duração de 0,00001 s e gaveta já posicionada após 50 ms.
+
+- Blocos de proposta nova entram um a um (40 ms entre eles, teto de 460 ms); em refinamento, só os novos.
+- Novo e Alterado: brilho único de ~900 ms (só cor) e selo mantido. Removidos saem do lugar com fade e colapso de altura (e continuam na lista "Removido no último ajuste").
+- Aceitar: transição de 180 ms do tracejado roxo para o neutro e "pop" do selo; o aceite em lote acontece em sequência de 30 ms.
+- Prévia: linhas entram só com fade; selo "Atualizada agora" por 2 s após um recálculo; totais alterados acendem e esmaecem (800 ms).
+- Chat: três pontos "digitando" com `role="status"` "O assistente está montando a proposta"; skeleton na proposta enquanto a primeira chega.
+- Gaveta desliza da direita (240 ms na entrada, 180 ms na saída); modais com fade e escala 0,98; toasts sobem e saem com fade, com barra de tempo linear e pausável; abas com fade curto.
+
+### 14.4 Refinamentos de tela (`cbc0646`)
+
+- **Barra compacta de revisão** fixa no topo da proposta: "0 de 10 revisados · 1 precisa de atenção · 1 bloqueado". A barra de progresso avança quando um bloco é aceito, editado ou removido. Os links rolam até o bloco e põem o foco na ação que resolve (Aceitar ou Solicitar acesso). Quando tudo está revisado, aparece "Tudo revisado" em verde. Ajuda e legenda ficam num ícone ⓘ e aparecem expandidas só na primeira proposta da sessão. A barra substitui os três banners.
+- **Título editável**: lápis no hover e no foco, cursor de texto, sublinhado tracejado. Clique ou Enter edita, Enter salva (`rename`, mantém `nameEditedByUser`), Esc cancela.
+- **Lista**: "Compartilhada" em cinza neutro; nomes na cor de texto (laranja no hover); linha inteira clicável com hover visível (o nome continua sendo um botão, para o teclado).
+- **Auditoria**: sem o selo "Destaque" repetido; fundo informativo e uma estrela com `aria-label` "Ação de consultora de implantação"; eventos agrupados por dia ("Hoje", "Ontem", datas), com a coluna mostrando só a hora.
+- **Menu**: resumo da persona com contraste de 11:1 e entrelinha maior; "Recolher menu" do tamanho dos outros itens.
+- **Telas largas**: lista, auditoria e design system com até 1320 px.
+
+### 14.5 Verificação final
+
+- Capturas em 1920, 1440 e 390 px de lista, construtor com proposta, revisão, auditoria e design system, sem erros no console. Logo nítido no menu escuro e no favicon.
+- **Deslocamento de layout (CLS)** medido com cliques reais do mouse: **0,045** (abaixo de 0,1, faixa "bom"). Encontrei e corrigi um salto: a barra lateral animava a largura ao recolher sozinha na entrada do construtor. Agora a largura só anima quando a pessoa alterna o menu; na navegação, a troca é coberta pelo crossfade da transição de tela. O restante vem do conteúdo da proposta chegando cerca de 1 s após o pedido.
+- **Clone limpo**: `git clone` do repositório para uma pasta temporária, `npm install` (0 vulnerabilidades; fontes `@fontsource/ibm-plex-sans` e `@fontsource/ibm-plex-mono` no `package.json`), `npm run build` ok e 116 testes passando.
+
+Limitações: não testei com leitor de tela real; o CLS de 0,045 foi medido num roteiro, não em uso real; o arquivo `src.zip`, que não faz parte do projeto, entrou por engano no commit `0066450` e ficou fora dos commits desta rodada.
