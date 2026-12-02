@@ -1,10 +1,22 @@
-import { cloneElement, useEffect, useId, useState, type ReactElement, type ReactNode } from 'react'
+import {
+  cloneElement,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from './cx'
+import { computeTooltipPosition, VIEWPORT_MARGIN, type TooltipSide } from './tooltipPosition'
 
 export interface TooltipProps {
   content: ReactNode
   children: ReactElement<{ 'aria-describedby'?: string }>
-  side?: 'top' | 'bottom' | 'right'
+  /** Lado preferido. Se não couber na janela, o tooltip vira para o lado oposto. */
+  side?: TooltipSide
   className?: string
   /**
    * Liga o conteúdo ao gatilho via aria-describedby (padrão). Use `false` quando o tooltip só
@@ -15,8 +27,10 @@ export interface TooltipProps {
 
 /**
  * Tooltip acessível: aparece com mouse e com foco do teclado, fecha com Esc.
- * O conteúdo fica sempre no DOM (oculto visualmente quando fechado) e é ligado ao gatilho
- * por aria-describedby, para leitores de tela anunciarem a explicação.
+ * - Renderizado em portal no `body` com `position: fixed`: nenhum ancestral com overflow corta.
+ * - Ao abrir, mede gatilho e tooltip e escolhe o lado que cabe, sempre a 8 px das bordas.
+ * - O conteúdo fica sempre no DOM (oculto visualmente quando fechado) e é ligado ao gatilho
+ *   por aria-describedby, para leitores de tela anunciarem a explicação.
  */
 export function Tooltip({
   content,
@@ -27,6 +41,8 @@ export function Tooltip({
 }: TooltipProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLSpanElement>(null)
+  const tipRef = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     if (!open) return
@@ -37,10 +53,39 @@ export function Tooltip({
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  // Posiciona antes da pintura (sem piscar) e acompanha rolagem e redimensionamento.
+  useLayoutEffect(() => {
+    if (!open) return
+    const place = () => {
+      const trigger = triggerRef.current
+      const tip = tipRef.current
+      if (!trigger || !tip) return
+      const t = trigger.getBoundingClientRect()
+      const r = tip.getBoundingClientRect()
+      const placement = computeTooltipPosition(
+        { top: t.top, left: t.left, width: t.width, height: t.height },
+        { width: r.width, height: r.height },
+        { width: window.innerWidth, height: window.innerHeight },
+        side,
+      )
+      tip.style.top = `${placement.top}px`
+      tip.style.left = `${placement.left}px`
+      tip.dataset.side = placement.side
+    }
+    place()
+    window.addEventListener('scroll', place, true)
+    window.addEventListener('resize', place)
+    return () => {
+      window.removeEventListener('scroll', place, true)
+      window.removeEventListener('resize', place)
+    }
+  }, [open, side, content])
+
   if (!content) return <span className={cx('relative inline-flex', className)}>{children}</span>
 
   return (
     <span
+      ref={triggerRef}
       className={cx('relative inline-flex', className)}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
@@ -48,23 +93,24 @@ export function Tooltip({
       onBlur={() => setOpen(false)}
     >
       {describe ? cloneElement(children, { 'aria-describedby': id }) : children}
-      <span
-        id={id}
-        role="tooltip"
-        aria-hidden={describe ? undefined : true}
-        className={cx(
-          'pointer-events-none absolute z-50 w-max max-w-64 rounded-md bg-text px-2.5 py-1.5 text-left text-xs font-normal whitespace-normal text-inverse shadow-md',
-          side === 'right'
-            ? 'top-1/2 left-full ml-2 -translate-y-1/2'
-            : cx(
-                'left-1/2 -translate-x-1/2',
-                side === 'top' ? 'bottom-full mb-1.5' : 'top-full mt-1.5',
-              ),
-          open ? 'animate-fade-in' : 'sr-only',
-        )}
-      >
-        {content}
-      </span>
+      {createPortal(
+        <span
+          ref={tipRef}
+          id={id}
+          role="tooltip"
+          aria-hidden={describe ? undefined : true}
+          style={
+            open ? { maxWidth: `min(16rem, calc(100vw - ${VIEWPORT_MARGIN * 2}px))` } : undefined
+          }
+          className={cx(
+            'pointer-events-none rounded-md bg-text px-2.5 py-1.5 text-left text-xs font-normal whitespace-normal text-inverse shadow-md',
+            open ? 'fixed top-0 left-0 z-[70] w-max animate-fade-only' : 'sr-only',
+          )}
+        >
+          {content}
+        </span>,
+        document.body,
+      )}
     </span>
   )
 }
