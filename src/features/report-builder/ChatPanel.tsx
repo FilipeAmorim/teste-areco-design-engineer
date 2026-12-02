@@ -46,7 +46,7 @@ const KIND_TAG: Partial<
 > = {
   refusal: { text: 'Recusado', className: 'bg-warning text-inverse' },
   error: { text: 'Falha', className: 'bg-danger text-inverse' },
-  question: { text: 'Pergunta', className: 'bg-primary text-inverse' },
+  question: { text: 'Pergunta', className: 'bg-info text-inverse' },
 }
 
 function Message({

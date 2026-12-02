@@ -6,7 +6,8 @@
  * Componentes devem usar apenas estes tokens, nunca cores "soltas".
  *
  * Direção visual: ferramenta de trabalho corporativa (ERP). Densa, com linhas finas,
- * cantos discretos e pouca sombra. O azul da marca conduz; a cor da IA é reservada.
+ * cantos discretos e pouca sombra. Paleta da Areco: azul-petróleo na navegação e laranja
+ * ferrugem na ação principal. A cor da IA (violeta) é reservada e não se mistura com a de ação.
  */
 @theme {
   /* Reseta a paleta padrão do Tailwind para forçar o uso dos tokens semânticos. */
@@ -16,51 +17,66 @@
   --color-transparent: transparent;
 
   /* Superfícies e texto */
-  --color-bg: #eef1f5;
+  --color-bg: #eff2f4;
   --color-surface: #ffffff;
-  --color-surface-muted: #f5f7fa;
-  --color-surface-sunken: #e4e9ef;
-  --color-border: #dce2e9;
-  --color-border-strong: #b3becb;
-  --color-text: #0d1b2a;
-  --color-muted: #4b5969; /* AA sobre branco e sobre o fundo */
+  --color-surface-muted: #f6f7f8;
+  --color-surface-sunken: #e5e9ec;
+  --color-border: #dde2e6;
+  --color-border-strong: #b4bcc4;
+  --color-text: #1c272f; /* azul-petróleo da marca: títulos e texto */
+  --color-muted: #4b5969;
   --color-inverse: #ffffff;
 
-  /* Marca: azul sóbrio corporativo */
-  --color-primary: #0b5cad;
-  --color-primary-hover: #08488a;
-  --color-primary-soft: #e8f0fa;
-  --color-primary-border: #a9c6e8;
+  /* Marca Areco: laranja ferrugem para ação principal */
+  --color-primary: #b44e26;
+  --color-primary-hover: #9a4220;
+  --color-primary-strong: #853e26;
+  --color-primary-soft: #fbefea;
+  --color-primary-border: #f3d9ce;
 
-  /* Navegação lateral */
-  --color-sidebar: #0f2135;
-  --color-sidebar-raised: #183150;
-  --color-sidebar-border: #223b59;
-  --color-sidebar-text: #d3dce7;
-  --color-sidebar-muted: #8fa0b5;
+  /* Marca Areco: azul-petróleo e ardósia na navegação */
+  --color-sidebar: #1c272f;
+  --color-sidebar-raised: #2b3944;
+  --color-sidebar-border: #4a576b;
+  --color-sidebar-text: #ffffff;
+  --color-sidebar-muted: #a9acaf;
+  --color-sidebar-highlight: #e2b65a; /* destaque sobre o menu escuro (8:1) */
 
-  /* IA: tudo que veio do agente e ainda não foi revisado usa esta cor */
+  /* Cinzas do logo */
+  --color-brand-gray-1: #a9acaf;
+  --color-brand-gray-2: #9ea0a3;
+  --color-brand-gray-3: #828386;
+
+  /* IA: tudo que veio do agente e ainda não foi revisado usa esta cor (ADR-05) */
   --color-ai: #5b33b6;
   --color-ai-hover: #4a2896;
   --color-ai-soft: #f4f0fc;
   --color-ai-border: #cbbcf0;
 
+  /* Informação: azul-aço, para não confundir com o laranja de ação nem com aviso */
+  --color-info: #2e5e86;
+  --color-info-soft: #eaf1f7;
+  --color-info-border: #b9cfe2;
+
   /* Estados */
   --color-success: #1d6b45;
   --color-success-soft: #e8f3ec;
   --color-success-border: #a9d2bb;
-  --color-warning: #8a5300;
-  --color-warning-soft: #fdf3dd;
-  --color-warning-border: #ecc77d;
-  --color-danger: #b42318;
-  --color-danger-hover: #931b12;
-  --color-danger-soft: #fdecea;
-  --color-danger-border: #f2b0aa;
+  /* Aviso amarelo-ocre: longe do laranja da marca. #946200 para texto e selo (AA);
+     #b7791f só em bordas e ícones (3:1, componente gráfico). */
+  --color-warning: #946200;
+  --color-warning-soft: #fff7db;
+  --color-warning-border: #b7791f;
+  /* Perigo: vermelho frio, distinto do laranja ferrugem */
+  --color-danger: #c62828;
+  --color-danger-hover: #a51f1f;
+  --color-danger-soft: #fdecec;
+  --color-danger-border: #f1b4b4;
   --color-locked: #586273;
   --color-locked-soft: #eef0f3;
   --color-locked-border: #c3c8d0;
 
-  --color-focus: #2f7de1;
+  --color-focus: #b44e26;
   --color-overlay: rgb(13 27 42 / 0.42);
 
   /* Tipografia */

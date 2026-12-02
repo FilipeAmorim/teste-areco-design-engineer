@@ -1,5 +1,7 @@
 # Relatório por conversa, com prévia verificável
 
+> Protótipo não oficial, criado como resposta ao desafio de produto do processo seletivo da Areco. Marca e cores usadas apenas para contextualizar a proposta; todos os dados são fictícios.
+
 A pessoa descreve o relatório em linguagem natural. Um agente de IA propõe a consulta em **blocos de negócio** (fontes, campos, filtros, agrupamento, ordenação), cada um com o motivo da escolha. A pessoa revisa bloco a bloco, confere uma prévia com dados fictícios e **só ela** decide salvar, sobrescrever ou publicar.
 
 **Vídeo da demonstração:** [LINK DO VÍDEO]

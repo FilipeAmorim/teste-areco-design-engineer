@@ -78,7 +78,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
           {r.visibility === 'pessoal' ? (
             <Badge icon={<UserIcon />}>Pessoal</Badge>
           ) : (
-            <Badge tone="primary" icon={<Globe2 />}>
+            <Badge tone="info" icon={<Globe2 />}>
               Publicado · {r.publishedTo.join(', ')}
             </Badge>
           )}

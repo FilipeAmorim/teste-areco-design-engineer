@@ -20,6 +20,7 @@ import { DemoControls } from './features/user-switcher/DemoControls'
 import { DesignSystemPage } from './features/design-system-page/DesignSystemPage'
 import { ReportList } from './features/report-list/ReportList'
 import { UserSwitcher } from './features/user-switcher/UserSwitcher'
+import logoLight from './assets/logo-areco-light.svg'
 import { AppProvider } from './state/AppProvider'
 import { useApp } from './state/store'
 
@@ -53,20 +54,11 @@ const NAV: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: 'design', label: 'Design system', icon: <Palette /> },
 ]
 
+/** Ícone da marca. Variante clara sobre o menu escuro (o traço principal é escuro no original). */
 function BrandMark({ className }: { className?: string }) {
   return (
-    <span
-      aria-hidden
-      className={cx(
-        'flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-inverse',
-        className,
-      )}
-    >
-      <svg viewBox="0 0 16 16" className="size-4" fill="currentColor">
-        <rect x="2" y="8" width="3" height="6" rx="0.5" />
-        <rect x="6.5" y="5" width="3" height="9" rx="0.5" opacity="0.85" />
-        <rect x="11" y="2" width="3" height="12" rx="0.5" opacity="0.7" />
-      </svg>
+    <span className={cx('flex size-8 shrink-0 items-center justify-center', className)}>
+      <img src={logoLight} alt="Areco" className="h-full w-auto" />
     </span>
   )
 }
@@ -175,7 +167,7 @@ function Sidebar({
           </div>
         ) : (
           <div className="animate-fade-in">
-            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-warning-border">
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap text-sidebar-highlight">
               <FlaskConical aria-hidden className="size-3.5" />
               Ambiente de demonstração
             </p>
@@ -183,6 +175,9 @@ function Sidebar({
               <UserSwitcher />
               <DemoControls />
             </div>
+            <p className="mt-3 text-xs text-sidebar-muted">
+              Protótipo não oficial · desafio do processo seletivo
+            </p>
           </div>
         )}
       </div>
@@ -193,7 +188,7 @@ function Sidebar({
 function TopBar({ screen, go }: { screen: Screen; go: (s: Screen) => void }) {
   return (
     <header className="flex shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-3 py-2">
-      <BrandMark className="size-7 text-xs" />
+      <BrandMark className="size-7" />
       <nav aria-label="Principal" className="flex items-center gap-0.5">
         {NAV.map((item) => {
           const active = screen === item.id

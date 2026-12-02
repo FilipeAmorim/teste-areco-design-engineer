@@ -102,3 +102,20 @@ Formato ADR curto: contexto, decisão, alternativas consideradas e consequência
 **Decisão.** Campos bloqueados ficam de fora da prévia com aviso. **Filtros** bloqueados impedem a prévia, com a mensagem "remova o filtro bloqueado ou solicite acesso". Blocos bloqueados nunca são salvos: salvar fica impedido até a pessoa removê-los.
 
 **Consequências.** Mais fricção nesse caso, mas nenhuma resposta enganosa.
+
+---
+
+## ADR-09: Identidade visual da Areco
+
+**Contexto.** O protótipo responde a um desafio do processo seletivo da própria Areco. Para ser avaliado como evolução do produto, e não como um produto à parte, precisa ter a cara da marca.
+
+**Decisão.** Usar o ícone da Areco (variante original sobre fundo claro e uma variante clara sobre o menu escuro, mudando só o gradiente do traço principal, sem alterar a geometria) e a paleta do site: azul-petróleo `#1C272F` e ardósia `#4A576B` na navegação, laranja ferrugem `#B44E26` (hover `#9A4220`) como cor de ação principal, cinzas do logo em textos secundários sobre o escuro. O nome do produto em texto continua "Relatórios"; um aviso discreto deixa claro que é um protótipo não oficial.
+
+Conflitos resolvidos:
+
+- **IA × ação:** a cor da IA continua violeta (`#5B33B6`, ADR-05), longe do laranja em matiz. Nada da IA usa laranja.
+- **Aviso × ação:** o aviso saiu do âmbar e virou amarelo-ocre (`#946200` em texto e selo, `#B7791F` só em bordas e ícones, fundo `#FFF7DB`). O selo "Revisar" fica claramente diferente de um botão primário.
+- **Perigo × ação:** vermelho frio `#C62828`, distinto do ferrugem.
+- **Informação × ação:** um tom próprio azul-aço (`#2E5E86`) para banners e selos informativos ("Publicado", "Pergunta"), para que o laranja apareça só onde há ação.
+
+**Consequências.** Todos os pares de texto passam AA (ver relatório, seção 14). A marca só contextualiza a proposta; os dados continuam fictícios.

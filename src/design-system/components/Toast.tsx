@@ -20,7 +20,7 @@ interface ToastItem extends Required<Pick<ToastOptions, 'title' | 'tone' | 'dura
 
 const ICONS: Record<ToastTone, ReactNode> = {
   success: <CheckCircle2 className="text-success" />,
-  info: <Info className="text-primary" />,
+  info: <Info className="text-info" />,
   danger: <XCircle className="text-danger" />,
 }
 
@@ -115,7 +115,7 @@ function ToastCard({
           ? 'border-l-success'
           : item.tone === 'danger'
             ? 'border-l-danger'
-            : 'border-l-primary',
+            : 'border-l-info',
       )}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}

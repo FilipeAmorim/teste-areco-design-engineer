@@ -23,6 +23,8 @@ import {
   useToast,
   type Tone,
 } from '../../design-system'
+import logo from '../../assets/logo-areco.svg'
+import logoLight from '../../assets/logo-areco-light.svg'
 
 const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
   {
@@ -38,15 +40,32 @@ const COLOR_GROUPS: { title: string; tokens: string[] }[] = [
       'muted',
     ],
   },
-  { title: 'Marca', tokens: ['primary', 'primary-hover', 'primary-soft', 'primary-border'] },
+  {
+    title: 'Marca Areco: ação (laranja ferrugem)',
+    tokens: ['primary', 'primary-hover', 'primary-strong', 'primary-soft', 'primary-border'],
+  },
+  {
+    title: 'Marca Areco: navegação (azul-petróleo, ardósia e cinzas do logo)',
+    tokens: [
+      'sidebar',
+      'sidebar-raised',
+      'sidebar-border',
+      'brand-gray-1',
+      'brand-gray-2',
+      'brand-gray-3',
+    ],
+  },
   { title: 'IA (sugestões não revisadas)', tokens: ['ai', 'ai-hover', 'ai-soft', 'ai-border'] },
   {
     title: 'Estados',
     tokens: [
+      'info',
+      'info-soft',
       'success',
       'success-soft',
       'warning',
       'warning-soft',
+      'warning-border',
       'danger',
       'danger-soft',
       'locked',
@@ -68,7 +87,7 @@ const TYPE_SCALE = [
 const SPACING = [1, 2, 3, 4, 6, 8, 12]
 const RADII = ['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl', 'rounded-full']
 const SHADOWS = ['shadow-sm', 'shadow-md', 'shadow-lg']
-const TONES: Tone[] = ['neutral', 'primary', 'ai', 'success', 'warning', 'danger', 'locked']
+const TONES: Tone[] = ['neutral', 'primary', 'info', 'ai', 'success', 'warning', 'danger', 'locked']
 
 function Section({
   title,
@@ -117,6 +136,26 @@ export function DesignSystemPage() {
           pessoa.
         </p>
       </div>
+
+      <Section
+        title="Marca"
+        description="Ícone da Areco em duas variantes. A original vai sobre fundo claro; a clara, sobre o menu escuro (só o gradiente do traço principal muda)."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <figure className="flex flex-col items-center gap-3 rounded-md border border-border bg-surface p-6">
+            <img src={logo} alt="Areco, variante original" className="h-20 w-auto" />
+            <figcaption className="font-mono text-2xs text-muted">
+              logo-areco.svg · sobre claro
+            </figcaption>
+          </figure>
+          <figure className="flex flex-col items-center gap-3 rounded-md border border-sidebar-border bg-sidebar p-6">
+            <img src={logoLight} alt="Areco, variante clara" className="h-20 w-auto" />
+            <figcaption className="font-mono text-2xs text-sidebar-muted">
+              logo-areco-light.svg · sobre escuro
+            </figcaption>
+          </figure>
+        </div>
+      </Section>
 
       <Section title="Cores" description="Tokens semânticos. Nunca use cores soltas.">
         {COLOR_GROUPS.map((group) => (

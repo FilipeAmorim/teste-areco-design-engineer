@@ -6,7 +6,7 @@ import { cx } from './cx'
 export type BannerTone = 'info' | 'warning' | 'danger' | 'success' | 'ai' | 'locked'
 
 const STYLES: Record<BannerTone, { box: string; icon: ReactNode }> = {
-  info: { box: 'bg-primary-soft border-primary', icon: <Info className="text-primary" /> },
+  info: { box: 'bg-info-soft border-info', icon: <Info className="text-info" /> },
   warning: {
     box: 'bg-warning-soft border-warning',
     icon: <AlertTriangle className="text-warning" />,
