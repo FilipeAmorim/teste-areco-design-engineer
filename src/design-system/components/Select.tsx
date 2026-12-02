@@ -235,7 +235,7 @@ export function Select({
         <ChevronDown
           aria-hidden
           className={cx(
-            'size-4 shrink-0 transition-transform duration-200',
+            'size-4 shrink-0 transition-transform duration-(--duration-base) ease-standard',
             sidebar ? 'text-sidebar-muted' : 'text-muted',
             open && 'rotate-180',
           )}

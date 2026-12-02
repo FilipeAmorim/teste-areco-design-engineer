@@ -114,22 +114,46 @@
   --shadow-lg: 0 16px 40px rgb(13 27 42 / 0.2), 0 2px 8px rgb(13 27 42 / 0.08);
   --shadow-popover: 0 8px 24px rgb(13 27 42 / 0.16), 0 1px 3px rgb(13 27 42 / 0.1);
 
-  /* Movimento */
-  --ease-out-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-in-soft: cubic-bezier(0.4, 0, 0.8, 0.4);
+  /* Movimento: curvas (a duração fica em :root, abaixo, para poder zerar) */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
+
   --animate-pulse-soft: pulse-soft 1.6s ease-in-out infinite;
-  --animate-fade-in: fade-in 180ms var(--ease-out-soft);
-  --animate-screen-in: screen-in 280ms var(--ease-out-soft);
-  --animate-overlay-in: overlay-in 200ms var(--ease-out-soft);
-  --animate-overlay-out: overlay-out 160ms var(--ease-in-soft) forwards;
-  --animate-dialog-in: dialog-in 220ms var(--ease-out-soft);
-  --animate-dialog-out: dialog-out 150ms var(--ease-in-soft) forwards;
-  --animate-drawer-in: drawer-in 280ms var(--ease-out-soft);
-  --animate-drawer-out: drawer-out 200ms var(--ease-in-soft) forwards;
-  --animate-popover-in: popover-in 170ms var(--ease-out-soft);
-  --animate-popover-out: popover-out 120ms var(--ease-in-soft) forwards;
-  --animate-popover-in-up: popover-in-up 170ms var(--ease-out-soft);
-  --animate-popover-out-up: popover-out-up 120ms var(--ease-in-soft) forwards;
+  --animate-typing: typing 1s var(--ease-standard) infinite;
+  --animate-fade-in: fade-in var(--duration-base) var(--ease-standard) both;
+  --animate-fade-only: fade-only var(--duration-base) var(--ease-standard) both;
+  --animate-tab-in: fade-only var(--duration-fast) var(--ease-standard) both;
+  --animate-screen-in: screen-in var(--duration-slow) var(--ease-standard) both;
+  --animate-chip-in: chip-in var(--duration-base) var(--ease-standard) both;
+  --animate-collapse-out: collapse-out var(--duration-slow) var(--ease-exit) forwards;
+  --animate-glow-added: glow-added 900ms var(--ease-standard);
+  --animate-glow-changed: glow-changed 900ms var(--ease-standard);
+  --animate-pop: pop var(--duration-base) var(--ease-standard);
+  --animate-flash: flash 800ms var(--ease-standard);
+  --animate-overlay-in: fade-only var(--duration-base) var(--ease-standard) both;
+  --animate-overlay-out: fade-out var(--duration-fast) var(--ease-exit) forwards;
+  --animate-dialog-in: dialog-in var(--duration-base) var(--ease-standard) both;
+  --animate-dialog-out: dialog-out var(--duration-fast) var(--ease-exit) forwards;
+  --animate-drawer-in: drawer-in var(--duration-slow) var(--ease-standard) both;
+  --animate-drawer-out: drawer-out var(--duration-base) var(--ease-exit) forwards;
+  --animate-popover-in: popover-in var(--duration-base) var(--ease-standard) both;
+  --animate-popover-out: popover-out var(--duration-fast) var(--ease-exit) forwards;
+  --animate-popover-in-up: popover-in-up var(--duration-base) var(--ease-standard) both;
+  --animate-popover-out-up: popover-out-up var(--duration-fast) var(--ease-exit) forwards;
+  --animate-toast-in: toast-in var(--duration-slow) var(--ease-standard) both;
+  --animate-toast-out: fade-out var(--duration-base) var(--ease-exit) forwards;
+}
+
+/*
+ * Durações: 150 a 250 ms nas entradas, 120 a 180 ms nas saídas. Nada passa de 400 ms
+ * (os brilhos de destaque, de 800 a 900 ms, só mudam cor e não seguram nenhuma ação).
+ */
+:root {
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
 }
 
 @keyframes pulse-soft {
@@ -142,14 +166,36 @@
   }
 }
 
+/* Três pontos de "digitando" */
+@keyframes typing {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
     transform: translateY(4px);
   }
+}
+
+@keyframes fade-only {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
   to {
-    opacity: 1;
-    transform: translateY(0);
+    opacity: 0;
   }
 }
 
@@ -158,33 +204,81 @@
     opacity: 0;
     transform: translateY(8px);
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+}
+
+/* Blocos da proposta entrando um a um */
+@keyframes chip-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
   }
 }
 
-@keyframes overlay-in {
+/* Bloco removido: some e a lista fecha o espaço (grid 1fr → 0fr) */
+@keyframes collapse-out {
   from {
-    opacity: 0;
+    opacity: 1;
+    grid-template-rows: 1fr;
   }
-}
-@keyframes overlay-out {
   to {
     opacity: 0;
+    grid-template-rows: 0fr;
+    /* compensa o espaçamento da lista (gap-1.5) para o espaço fechar por inteiro */
+    margin-top: -6px;
+  }
+}
+
+/* Brilho que acende e apaga uma vez nos blocos Novo/Alterado */
+@keyframes glow-added {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-success) 28%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@keyframes glow-changed {
+  0% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+  30% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-warning-border) 35%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* Confirmação breve ao aceitar */
+@keyframes pop {
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+/* Valor que mudou: fundo acende e esmaece */
+@keyframes flash {
+  from {
+    background-color: var(--color-primary-border);
+  }
+  to {
+    background-color: transparent;
   }
 }
 
 @keyframes dialog-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: scale(0.98);
   }
 }
 @keyframes dialog-out {
   to {
     opacity: 0;
-    transform: translateY(4px) scale(0.985);
+    transform: scale(0.98);
   }
 }
 
@@ -225,13 +319,31 @@
   }
 }
 
+/* Toast entra deslizando de baixo */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* Barra de tempo do Desfazer: linear, pausável */
+@keyframes countdown {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
 /* Transição entre telas (View Transitions API): a tela que sai desbota e sobe um pouco,
    a que entra aparece subindo. Só a área de conteúdo participa; a navegação fica parada. */
 ::view-transition-old(conteudo) {
-  animation: 160ms var(--ease-in-soft) both vt-out;
+  animation: var(--duration-fast) var(--ease-exit) both vt-out;
 }
 ::view-transition-new(conteudo) {
-  animation: 280ms var(--ease-out-soft) 60ms both vt-in;
+  animation: var(--duration-slow) var(--ease-standard) 40ms both vt-in;
 }
 @keyframes vt-out {
   to {
@@ -246,7 +358,14 @@
   }
 }
 
+/* Movimento reduzido: as durações vão a zero e nada se move (trocas instantâneas). */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+
   *,
   *::before,
   *::after,
@@ -257,5 +376,6 @@
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
 }

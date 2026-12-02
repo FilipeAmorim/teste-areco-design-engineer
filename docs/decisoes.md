@@ -119,3 +119,23 @@ Conflitos resolvidos:
 - **Informação × ação:** um tom próprio azul-aço (`#2E5E86`) para banners e selos informativos ("Publicado", "Pergunta"), para que o laranja apareça só onde há ação.
 
 **Consequências.** Todos os pares de texto passam AA (ver relatório, seção 14). A marca só contextualiza a proposta; os dados continuam fictícios.
+
+---
+
+## ADR-10: Movimento que explica a mudança
+
+**Contexto.** Numa proposta em blocos, a pessoa precisa perceber o que a IA acabou de mudar e o que ela mesma decidiu. Mudanças instantâneas passam despercebidas; animações longas ou decorativas atrasam o trabalho e cansam.
+
+**Decisão.** Animar só os momentos em que algo muda de estado, sempre de forma discreta:
+
+- blocos de uma proposta nova entram um a um (40 ms entre eles, no máximo ~500 ms); em refinamentos, só os novos;
+- blocos **Novo** e **Alterado** acendem um brilho uma vez (~900 ms, só cor); removidos saem com fade e colapso de altura;
+- aceitar um bloco transiciona do roxo de "sugestão" para o neutro de "aceito" (~180 ms) com uma confirmação breve do selo; o aceite em lote acontece em sequência rápida;
+- a prévia recalculada entra com fade (sem deslize, para a tabela não "dançar"), mostra "Atualizada agora" por ~2 s e acende os totais que mudaram;
+- o assistente "digitando" com três pontos; gaveta, diálogos, toasts, abas e troca de tela com entradas e saídas curtas.
+
+Regras: tokens `--duration-fast` (120 ms), `--duration-base` (180 ms), `--duration-slow` (240 ms) e `--ease-standard` (`cubic-bezier(0.2, 0, 0, 1)`); nada acima de 400 ms além dos brilhos de cor; só CSS, sem biblioteca; nenhuma animação bloqueia clique ou teclado. Com `prefers-reduced-motion: reduce`, as durações vão a zero e nada se move (verificado por teste).
+
+**Alternativas.** Sem animação (mudanças passam despercebidas, principalmente no refinamento). Biblioteca de animação (peso e dependência para efeitos que o CSS resolve).
+
+**Consequências.** O movimento vira parte da explicação: a pessoa vê _onde_ a IA mexeu. Exige cuidado para novos componentes usarem os tokens, e não durações soltas.

@@ -1,8 +1,9 @@
 import { Code2, Eye, FilterX, ShieldCheck, Table2 } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Badge,
   Banner,
+  cx,
   Button,
   EmptyState,
   ErrorState,
@@ -23,7 +24,17 @@ import { usePreview } from './usePreview'
 
 const PREVIEW_ROWS = 20
 
-function ResultTable({ result }: { result: QueryResult }) {
+function ResultTable({
+  result,
+  version,
+  changedTotals,
+}: {
+  result: QueryResult
+  /** Muda a cada recálculo: as linhas entram de novo com fade (sem deslize). */
+  version: number
+  /** Totais que mudaram desde a última prévia: o fundo acende e esmaece. */
+  changedTotals: Set<string>
+}) {
   const rows = result.rows.slice(0, PREVIEW_ROWS)
   const hasTotals = Object.keys(result.totals).length > 0
   const columns: TableColumn<Record<string, CellValue>>[] = result.columns.map((c, i) => {
@@ -33,23 +44,32 @@ function ResultTable({ result }: { result: QueryResult }) {
       header: c.label,
       align: numeric ? 'right' : 'left',
       render: (row) => formatValue(c.type, row[c.key]),
-      footer: hasTotals
-        ? c.key in result.totals
-          ? formatValue(c.type, result.totals[c.key])
-          : i === 0
-            ? 'Total'
-            : ''
-        : undefined,
+      footer: hasTotals ? (
+        c.key in result.totals ? (
+          <span
+            key={`${version}-${c.key}`}
+            className={cx('-mx-1 rounded-sm px-1', changedTotals.has(c.key) && 'animate-flash')}
+          >
+            {formatValue(c.type, result.totals[c.key])}
+          </span>
+        ) : i === 0 ? (
+          'Total'
+        ) : (
+          ''
+        )
+      ) : undefined,
     }
   })
   return (
-    <Table
-      caption={`Prévia: ${rows.length} de ${result.totalRows} linhas`}
-      columns={columns}
-      rows={rows}
-      rowKey={(_, i) => String(i)}
-      className="max-h-[60vh] rounded-md border border-border lg:max-h-none"
-    />
+    <div key={version} className="animate-fade-only">
+      <Table
+        caption={`Prévia: ${rows.length} de ${result.totalRows} linhas`}
+        columns={columns}
+        rows={rows}
+        rowKey={(_, i) => String(i)}
+        className="max-h-[60vh] rounded-md border border-border lg:max-h-none"
+      />
+    </div>
   )
 }
 
@@ -97,6 +117,33 @@ export function PreviewPanel() {
   const builder = useBuilder()
   const { draft } = builder.state
   const preview = usePreview(draft, user)
+
+  // Recálculo: guarda a prévia anterior para saber o que mudou.
+  const result = preview.status === 'ready' ? preview.result : null
+  const [tracked, setTracked] = useState<{
+    result: QueryResult | null
+    version: number
+    changedTotals: Set<string>
+    fresh: boolean
+  }>({ result: null, version: 0, changedTotals: new Set(), fresh: false })
+  if (result && result !== tracked.result) {
+    const before = tracked.result?.totals
+    const changedTotals = new Set(
+      before ? Object.keys(result.totals).filter((k) => before[k] !== result.totals[k]) : [],
+    )
+    setTracked({
+      result,
+      version: tracked.version + 1,
+      changedTotals,
+      fresh: tracked.result !== null,
+    })
+  }
+  // O selo "Atualizada agora" fica ~2 s.
+  useEffect(() => {
+    if (!tracked.fresh) return
+    const timer = setTimeout(() => setTracked((t) => ({ ...t, fresh: false })), 2000)
+    return () => clearTimeout(timer)
+  }, [tracked.fresh, tracked.version])
   const showSql = canSeeSql(user)
   const [tab, setTab] = useState<'dados' | 'sql'>('dados')
   const activeTab = showSql ? tab : 'dados'
@@ -161,6 +208,15 @@ export function PreviewPanel() {
             <strong className="font-semibold text-text">
               {formatNumber(preview.result.totalRows)} linhas
             </strong>
+            {tracked.fresh && (
+              <span
+                key={tracked.version}
+                className="ml-2 inline-flex animate-fade-only items-center gap-1 rounded-sm bg-success-soft px-1.5 py-px text-2xs font-semibold text-success"
+              >
+                <span aria-hidden className="size-1.5 rounded-full bg-success" />
+                Atualizada agora
+              </span>
+            )}
             {preview.result.totalRows > PREVIEW_ROWS && ` · mostrando as primeiras ${PREVIEW_ROWS}`}
             {Object.keys(preview.result.totals).length > 0 &&
               ' · totais no rodapé consideram todas as linhas'}
@@ -176,7 +232,11 @@ export function PreviewPanel() {
               description="Adicione campos à proposta para ver dados."
             />
           ) : (
-            <ResultTable result={preview.result} />
+            <ResultTable
+              result={preview.result}
+              version={tracked.version}
+              changedTotals={tracked.changedTotals}
+            />
           )}
         </>
       )}

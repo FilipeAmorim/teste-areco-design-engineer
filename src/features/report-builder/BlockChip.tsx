@@ -40,6 +40,8 @@ export interface BlockChipProps {
   block: Block
   highlight?: ChipHighlight
   disabled?: boolean
+  /** Atraso da transição de aceite (aceite em lote). */
+  delayMs?: number
   onAccept?: () => void
   onEdit?: () => void
   onRemove?: () => void
@@ -50,6 +52,7 @@ export function BlockChip({
   block,
   highlight,
   disabled,
+  delayMs,
   onAccept,
   onEdit,
   onRemove,
@@ -132,6 +135,7 @@ export function BlockChip({
       detail={removed ? 'Removido no último ajuste da IA' : detailFor(block)}
       needsReview={block.confidence === 'baixa' && state === 'ai'}
       highlight={highlight}
+      delayMs={delayMs}
       meta={removed ? null : reason}
       actions={actions}
     />

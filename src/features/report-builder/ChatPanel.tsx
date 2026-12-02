@@ -2,7 +2,7 @@ import { ArrowRight, CornerDownLeft, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { examplePrompts } from '../../agent/scenarios'
 import type { AgentOption } from '../../agent/types'
-import { AiMark, Badge, Button, cx, SkeletonLines } from '../../design-system'
+import { AiMark, Badge, Button, cx } from '../../design-system'
 import type { ChatMessage } from '../../state/builder'
 import { useBuilder } from './builderContext'
 
@@ -185,16 +185,27 @@ export function ChatPanel() {
         {thinking && (
           <div
             className={cx(
-              'relative pl-3.5',
-              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:animate-pulse-soft before:rounded-full before:bg-ai before:content-['']",
+              'relative animate-fade-in pl-3.5',
+              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-full before:bg-ai before:content-['']",
             )}
           >
             <p className="flex items-center gap-2 text-2xs font-semibold tracking-wider text-muted uppercase">
               <AiMark label={null} />
-              Assistente · analisando o pedido
+              Assistente
             </p>
-            <span className="sr-only">O assistente está analisando o pedido…</span>
-            <SkeletonLines lines={3} className="mt-2 w-4/5" />
+            <div className="mt-1.5 inline-flex items-center gap-1 rounded-md border border-ai-border bg-ai-soft px-3 py-2.5">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  aria-hidden
+                  className="size-1.5 animate-typing rounded-full bg-ai"
+                  style={{ animationDelay: `${i * 160}ms` }}
+                />
+              ))}
+            </div>
+            <p role="status" aria-live="polite" className="sr-only">
+              O assistente está montando a proposta
+            </p>
           </div>
         )}
       </div>

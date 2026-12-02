@@ -99,7 +99,7 @@ export function TabPanel({
       id={`${idPrefix}-panel-${id}`}
       aria-labelledby={`${idPrefix}-tab-${id}`}
       hidden={!active}
-      className={cx(active && 'animate-screen-in', className)}
+      className={cx(active && 'animate-tab-in', className)}
     >
       {active && children}
     </div>

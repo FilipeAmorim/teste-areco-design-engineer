@@ -78,7 +78,7 @@ function Sidebar({
   return (
     <aside
       className={cx(
-        'flex shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-text transition-[width] duration-300 ease-out-soft',
+        'flex shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-text transition-[width] duration-(--duration-slow) ease-standard',
         collapsed ? 'w-16' : 'w-60',
       )}
     >

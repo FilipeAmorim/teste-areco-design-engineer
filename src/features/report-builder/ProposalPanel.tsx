@@ -1,7 +1,8 @@
 import { CheckCheck, Layers, Lock, PenLine, Plus } from 'lucide-react'
-import { useState } from 'react'
-import { AiMark, Banner, Button, EmptyState, Select } from '../../design-system'
+import { useEffect, useState } from 'react'
+import { AiMark, Banner, Button, EmptyState, Select, Skeleton } from '../../design-system'
 import {
+  allBlocks,
   isDraftEmpty,
   lockedBlocks,
   lowConfidencePending,
@@ -78,11 +79,46 @@ export function ProposalPanel() {
   const [editor, setEditor] = useState<EditorState | null>(null)
   const busy = status === 'thinking'
 
+  // Blocos que acabaram de aparecer entram um a um (40 ms entre eles, no máximo ~500 ms).
+  // Em refinamentos, só os novos animam; os alterados ganham o brilho de destaque.
+  const ids = allBlocks(draft).map((b) => b.id)
+  const idsKey = ids.join('|')
+  const [entering, setEntering] = useState({
+    key: '',
+    seen: new Set<string>(),
+    order: new Map<string, number>(),
+  })
+  if (entering.key !== idsKey) {
+    const order = new Map<string, number>()
+    for (const id of ids) if (!entering.seen.has(id)) order.set(id, order.size)
+    setEntering({ key: idsKey, seen: new Set(ids), order })
+  }
+  const enterDelay = (id: string) => {
+    const i = entering.order.get(id)
+    return i === undefined ? null : Math.min(i * 40, 460)
+  }
+
+  // "Aceitar sugestões de alta confiança": os blocos confirmam em sequência rápida.
+  const [bulk, setBulk] = useState<Map<string, number> | null>(null)
+  useEffect(() => {
+    if (!bulk) return
+    const timer = setTimeout(() => setBulk(null), 800)
+    return () => clearTimeout(timer)
+  }, [bulk])
+  const acceptHighConfidence = () => {
+    const targets = pendingAiBlocks(draft).filter((b) => b.confidence !== 'baixa')
+    setBulk(new Map(targets.map((b, i) => [b.id, Math.min(i * 30, 300)])))
+    builder.acceptHighConfidence()
+  }
+
   const pending = pendingAiBlocks(draft)
   const low = lowConfidencePending(draft)
   const locked = lockedBlocks(draft)
   const highlightOf = (id: string) =>
     diff?.added.includes(id) ? 'added' : diff?.changed.includes(id) ? 'changed' : null
+
+  // Blocos removidos no último refinamento saem do lugar com fade e colapso de altura.
+  const removedIn = (kind: BlockKind) => (diff?.removed ?? []).filter((b) => b.kind === kind)
 
   const limitValue = draft.limit ? String(draft.limit) : ''
   const limitOptions = LIMIT_OPTIONS.some((o) => o.value === limitValue)
@@ -105,7 +141,7 @@ export function ProposalPanel() {
             size="sm"
             variant="ghost"
             icon={<CheckCheck />}
-            onClick={builder.acceptHighConfidence}
+            onClick={acceptHighConfidence}
             disabled={busy || pending.length === low.length}
           >
             Aceitar sugestões de alta confiança
@@ -159,7 +195,13 @@ export function ProposalPanel() {
           </Banner>
         )}
 
-        {isDraftEmpty(draft) ? (
+        {isDraftEmpty(draft) && busy ? (
+          <div className="flex flex-col gap-2" aria-hidden>
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-10 w-full" />
+            ))}
+          </div>
+        ) : isDraftEmpty(draft) ? (
           <EmptyState
             icon={<Layers />}
             title="Nenhuma proposta ainda"
@@ -195,23 +237,44 @@ export function ProposalPanel() {
                     Adicionar
                   </Button>
                 </div>
-                {blocks.length === 0 ? (
+                {blocks.length === 0 && !removedIn(section.kind).length ? (
                   <p className="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted">
                     {section.empty}
                   </p>
                 ) : (
                   <ul className="flex flex-col gap-1.5">
-                    {blocks.map((b) => (
-                      <li key={b.id}>
-                        <BlockChip
-                          block={b}
-                          highlight={highlightOf(b.id)}
-                          disabled={busy}
-                          onAccept={() => builder.acceptBlock(b.id)}
-                          onEdit={() => setEditor({ mode: 'edit', kind: b.kind, block: b })}
-                          onRemove={() => builder.removeBlock(b.id)}
-                          onRequestAccess={() => builder.requestAccess(b)}
-                        />
+                    {blocks.map((b) => {
+                      const delay = enterDelay(b.id)
+                      return (
+                        <li
+                          key={b.id}
+                          id={`bloco-${b.id}`}
+                          className={delay !== null ? 'animate-chip-in' : undefined}
+                          style={delay ? { animationDelay: `${delay}ms` } : undefined}
+                        >
+                          <BlockChip
+                            block={b}
+                            highlight={highlightOf(b.id)}
+                            delayMs={bulk?.get(b.id)}
+                            disabled={busy}
+                            onAccept={() => builder.acceptBlock(b.id)}
+                            onEdit={() => setEditor({ mode: 'edit', kind: b.kind, block: b })}
+                            onRemove={() => builder.removeBlock(b.id)}
+                            onRequestAccess={() => builder.requestAccess(b)}
+                          />
+                        </li>
+                      )
+                    })}
+                    {removedIn(section.kind).map((b) => (
+                      <li
+                        key={`removido-${b.id}`}
+                        aria-hidden
+                        inert
+                        className="grid animate-collapse-out"
+                      >
+                        <div className="min-h-0 overflow-hidden">
+                          <BlockChip block={b} highlight="removed" />
+                        </div>
                       </li>
                     ))}
                   </ul>

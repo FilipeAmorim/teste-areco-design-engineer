@@ -10,10 +10,13 @@ import {
 } from 'react'
 import { cx } from './cx'
 import { hasOpenDialog, subscribeDialogs } from './dialogStack'
+import { prefersReducedMotion } from './usePresence'
 import { ToastContext, type ToastOptions, type ToastTone } from './toast-context'
 
 interface ToastItem extends Required<Pick<ToastOptions, 'title' | 'tone' | 'duration'>> {
   id: number
+  /** Saindo: anima o fade antes de sair do DOM. */
+  leaving?: boolean
   description?: string
   action?: ToastOptions['action']
 }
@@ -29,7 +32,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(1)
 
   const dismiss = useCallback((id: number) => {
-    setItems((list) => list.filter((t) => t.id !== id))
+    const remove = () => setItems((list) => list.filter((t) => t.id !== id))
+    if (prefersReducedMotion()) return remove()
+    setItems((list) => list.map((t) => (t.id === id ? { ...t, leaving: true } : t)))
+    setTimeout(remove, 180)
   }, [])
 
   const toast = useCallback((options: ToastOptions) => {
@@ -107,10 +113,13 @@ function ToastCard({
   return (
     <div
       role="status"
-      hidden={suspended}
+      aria-hidden={suspended || undefined}
       data-suspended={suspended || undefined}
+      // Suspenso: invisível, mas montado (o tempo e a barra ficam pausados, sem recomeçar).
+      style={suspended ? { visibility: 'hidden' } : undefined}
       className={cx(
-        'pointer-events-auto flex items-start gap-3 rounded-md border border-border border-l-[3px] bg-surface p-3 shadow-lg animate-fade-in',
+        'pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-md border border-border border-l-[3px] bg-surface p-3 shadow-lg',
+        item.leaving ? 'animate-toast-out' : 'animate-toast-in',
         item.tone === 'success'
           ? 'border-l-success'
           : item.tone === 'danger'
@@ -145,6 +154,16 @@ function ToastCard({
           </button>
         )}
       </div>
+      {item.action && (
+        <span
+          aria-hidden
+          className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-primary/60"
+          style={{
+            animation: `countdown ${item.duration}ms linear forwards`,
+            animationPlayState: paused ? 'paused' : 'running',
+          }}
+        />
+      )}
       <button
         type="button"
         aria-label="Fechar notificação"

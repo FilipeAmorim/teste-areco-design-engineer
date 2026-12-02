@@ -1,5 +1,5 @@
 import { Lock, PenLine } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { AiMark } from './AiMark'
 import { cx } from './cx'
 
@@ -25,6 +25,8 @@ export interface ChipProps {
   actions?: ReactNode
   /** Elementos auxiliares à esquerda das ações (ex.: botão de motivo). */
   meta?: ReactNode
+  /** Atraso da transição/confirmação, para aceitar vários blocos em sequência rápida. */
+  delayMs?: number
   className?: string
 }
 
@@ -37,7 +39,7 @@ const STRIPE: Record<ChipState, string> = {
 }
 
 const SURFACE: Record<ChipState, string> = {
-  ai: 'border-ai-border bg-ai-soft',
+  ai: 'border-dashed border-ai bg-ai-soft',
   'ai-accepted': 'border-border bg-surface',
   user: 'border-border bg-surface',
   locked: 'border-locked-border bg-locked-soft text-locked',
@@ -54,8 +56,16 @@ const HIGHLIGHT: Record<
   Exclude<ChipHighlight, null>,
   { ring: string; text: string; tag: string }
 > = {
-  added: { ring: 'outline-2 outline-success', text: 'Novo', tag: 'bg-success text-inverse' },
-  changed: { ring: 'outline-2 outline-warning', text: 'Alterado', tag: 'bg-warning text-inverse' },
+  added: {
+    ring: 'outline-1 outline-success animate-glow-added',
+    text: 'Novo',
+    tag: 'bg-success text-inverse',
+  },
+  changed: {
+    ring: 'outline-1 outline-warning-border animate-glow-changed',
+    text: 'Alterado',
+    tag: 'bg-warning text-inverse',
+  },
   removed: { ring: 'opacity-70', text: 'Removido', tag: 'bg-danger text-inverse' },
 }
 
@@ -74,22 +84,36 @@ export function Chip({
   highlight = null,
   actions,
   meta,
+  delayMs = 0,
   className,
 }: ChipProps) {
   const review = needsReview && state === 'ai'
+  // Ao passar de "sugestão" para "aceito", o selo faz uma confirmação breve (uma vez).
+  const [lastState, setLastState] = useState(state)
+  const [popKey, setPopKey] = useState(0)
+  if (state !== lastState) {
+    setLastState(state)
+    if (lastState === 'ai' && state === 'ai-accepted') setPopKey((k) => k + 1)
+  }
   return (
     <div
       className={cx(
-        'group relative flex min-h-10 items-center gap-2.5 overflow-hidden rounded-md border py-1.5 pr-1.5 pl-3.5 text-sm text-text transition-colors',
-        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-['']",
+        'group relative flex min-h-10 items-center gap-2.5 overflow-hidden rounded-md border py-1.5 pr-1.5 pl-3.5 text-sm text-text',
+        'transition-[background-color,border-color,opacity] duration-(--duration-base) ease-standard',
+        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:transition-colors before:duration-(--duration-base) before:content-['']",
         STRIPE[state],
         SURFACE[state],
         review && 'border-warning-border bg-warning-soft before:bg-warning',
         highlight && HIGHLIGHT[highlight].ring,
         className,
       )}
+      style={delayMs ? { transitionDelay: `${delayMs}ms` } : undefined}
     >
-      <span className="flex w-6 shrink-0 justify-center">
+      <span
+        key={popKey}
+        className={cx('flex w-6 shrink-0 justify-center', popKey > 0 && 'animate-pop')}
+        style={popKey > 0 && delayMs ? { animationDelay: `${delayMs}ms` } : undefined}
+      >
         <StateMark state={state} />
         <span className="sr-only">{STATE_LABEL[state]}.</span>
       </span>
