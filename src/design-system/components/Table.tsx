@@ -43,7 +43,7 @@ export function Table<Row>({
                 key={c.key}
                 scope="col"
                 className={cx(
-                  'border-b border-border px-3 py-2 text-xs font-semibold whitespace-nowrap text-muted',
+                  'border-b border-border-strong px-3 py-2 text-2xs font-semibold tracking-wider whitespace-nowrap text-muted uppercase',
                   c.align === 'right' ? 'text-right' : 'text-left',
                 )}
               >
@@ -65,7 +65,7 @@ export function Table<Row>({
                 <td
                   key={c.key}
                   className={cx(
-                    'px-3 py-2 align-top text-text',
+                    'px-3 py-1.5 align-top text-text',
                     c.align === 'right' && 'text-right tabular-nums',
                   )}
                 >

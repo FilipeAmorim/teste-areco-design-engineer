@@ -1,11 +1,12 @@
-import { Lock, Pencil, Sparkles } from 'lucide-react'
+import { Lock, PenLine } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { AiMark } from './AiMark'
 import { cx } from './cx'
 
 /**
  * Estado visual de um item editável:
- * - `ai`: sugerido pela IA e ainda não revisado (cor da IA, borda tracejada, ✨)
- * - `ai-accepted`: sugerido pela IA e aceito pela pessoa
+ * - `ai`: sugerido pela IA e ainda não revisado (faixa lateral e selo "IA" na cor da IA)
+ * - `ai-accepted`: sugerido pela IA e aceito pela pessoa (selo "IA" discreto)
  * - `user`: definido por uma pessoa (nesta sessão ou em versões salvas)
  * - `locked`: referência a algo que a pessoa não pode acessar
  */
@@ -27,24 +28,42 @@ export interface ChipProps {
   className?: string
 }
 
-const STATE_STYLES: Record<ChipState, string> = {
-  ai: 'border-dashed border-ai bg-ai-soft',
-  'ai-accepted': 'border-border-strong bg-surface',
-  user: 'border-border-strong bg-surface',
-  locked: 'border-dashed border-locked-border bg-locked-soft text-locked',
+/** Faixa à esquerda: a forma mais rápida de varrer a lista e ver o que veio de onde. */
+const STRIPE: Record<ChipState, string> = {
+  ai: 'before:bg-ai',
+  'ai-accepted': 'before:bg-ai-border',
+  user: 'before:bg-primary',
+  locked: 'before:bg-locked-border',
 }
 
-const STATE_ICON: Record<ChipState, { icon: ReactNode; label: string }> = {
-  ai: { icon: <Sparkles className="text-ai" />, label: 'Sugerido pela IA, aguardando revisão' },
-  'ai-accepted': { icon: <Sparkles className="text-muted" />, label: 'Sugerido pela IA e aceito' },
-  user: { icon: <Pencil className="text-primary" />, label: 'Definido por uma pessoa' },
-  locked: { icon: <Lock className="text-locked" />, label: 'Bloqueado: sem acesso' },
+const SURFACE: Record<ChipState, string> = {
+  ai: 'border-ai-border bg-ai-soft',
+  'ai-accepted': 'border-border bg-surface',
+  user: 'border-border bg-surface',
+  locked: 'border-locked-border bg-locked-soft text-locked',
 }
 
-const HIGHLIGHT: Record<Exclude<ChipHighlight, null>, { ring: string; text: string }> = {
-  added: { ring: 'ring-2 ring-success ring-offset-1', text: 'Novo' },
-  changed: { ring: 'ring-2 ring-warning ring-offset-1', text: 'Alterado' },
-  removed: { ring: 'opacity-70 line-through', text: 'Removido' },
+const STATE_LABEL: Record<ChipState, string> = {
+  ai: 'Sugerido pela IA, aguardando revisão',
+  'ai-accepted': 'Sugerido pela IA e aceito',
+  user: 'Definido por uma pessoa',
+  locked: 'Bloqueado: sem acesso',
+}
+
+const HIGHLIGHT: Record<
+  Exclude<ChipHighlight, null>,
+  { ring: string; text: string; tag: string }
+> = {
+  added: { ring: 'outline-2 outline-success', text: 'Novo', tag: 'bg-success text-inverse' },
+  changed: { ring: 'outline-2 outline-warning', text: 'Alterado', tag: 'bg-warning text-inverse' },
+  removed: { ring: 'opacity-70', text: 'Removido', tag: 'bg-danger text-inverse' },
+}
+
+function StateMark({ state }: { state: ChipState }) {
+  if (state === 'ai') return <AiMark label={null} />
+  if (state === 'ai-accepted') return <AiMark variant="muted" label={null} />
+  if (state === 'locked') return <Lock aria-hidden className="size-3.5 text-locked" />
+  return <PenLine aria-hidden className="size-3.5 text-primary" />
 }
 
 export function Chip({
@@ -57,36 +76,44 @@ export function Chip({
   meta,
   className,
 }: ChipProps) {
-  const icon = STATE_ICON[state]
+  const review = needsReview && state === 'ai'
   return (
     <div
       className={cx(
-        'group flex min-h-10 items-center gap-2 rounded-md border px-2.5 py-1.5 text-sm text-text',
-        STATE_STYLES[state],
-        needsReview && state === 'ai' && 'border-warning bg-warning-soft',
+        'group relative flex min-h-10 items-center gap-2.5 overflow-hidden rounded-md border py-1.5 pr-1.5 pl-3.5 text-sm text-text transition-colors',
+        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:content-['']",
+        STRIPE[state],
+        SURFACE[state],
+        review && 'border-warning-border bg-warning-soft before:bg-warning',
         highlight && HIGHLIGHT[highlight].ring,
         className,
       )}
     >
-      <span className="shrink-0 [&_svg]:size-4" title={icon.label}>
-        {icon.icon}
-        <span className="sr-only">{icon.label}.</span>
+      <span className="flex w-6 shrink-0 justify-center">
+        <StateMark state={state} />
+        <span className="sr-only">{STATE_LABEL[state]}.</span>
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className={cx('font-medium', state === 'locked' && 'text-locked')}>{label}</span>
-          {needsReview && state === 'ai' && (
-            <span className="rounded-sm bg-warning px-1.5 text-[11px] font-semibold text-inverse">
+          <span
+            className={cx(
+              'font-medium',
+              state === 'locked' && 'text-locked',
+              highlight === 'removed' && 'line-through',
+            )}
+          >
+            {label}
+          </span>
+          {review && (
+            <span className="rounded-sm bg-warning px-1.5 text-2xs font-semibold tracking-wide text-inverse uppercase">
               Revisar
             </span>
           )}
           {highlight && (
             <span
               className={cx(
-                'rounded-sm px-1.5 text-[11px] font-semibold',
-                highlight === 'added' && 'bg-success text-inverse',
-                highlight === 'changed' && 'bg-warning text-inverse',
-                highlight === 'removed' && 'bg-danger text-inverse no-underline',
+                'rounded-sm px-1.5 text-2xs font-semibold tracking-wide uppercase',
+                HIGHLIGHT[highlight].tag,
               )}
             >
               {HIGHLIGHT[highlight].text}

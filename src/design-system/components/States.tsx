@@ -23,7 +23,7 @@ export function EmptyState({
         className,
       )}
     >
-      <span className="mb-1 flex size-10 items-center justify-center rounded-full bg-surface-muted text-muted [&_svg]:size-5">
+      <span className="mb-1 flex size-10 items-center justify-center rounded-md border border-dashed border-border-strong text-muted [&_svg]:size-5">
         {icon}
       </span>
       <p className="text-sm font-semibold text-text">{title}</p>
@@ -54,7 +54,7 @@ export function ErrorState({
         className,
       )}
     >
-      <span className="mb-1 flex size-10 items-center justify-center rounded-full bg-danger-soft text-danger [&_svg]:size-5">
+      <span className="mb-1 flex size-10 items-center justify-center rounded-md border border-danger-border bg-danger-soft text-danger [&_svg]:size-5">
         <AlertTriangle />
       </span>
       <p className="text-sm font-semibold text-text">{title}</p>

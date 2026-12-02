@@ -1,57 +1,60 @@
-import { FlaskConical } from 'lucide-react'
-import { Select, Tooltip } from '../../design-system'
+import { Select } from '../../design-system'
 import { publishableGroups, roleOf, USERS } from '../../domain/permissions'
 import { useApp } from '../../state/store'
 
-function permissionSummary(userId: string): string {
+function permissionSummary(userId: string): string[] {
   const user = USERS.find((u) => u.id === userId)
-  if (!user) return ''
+  if (!user) return []
   const role = roleOf(user)
   const groups = publishableGroups(user)
-  const parts = [
-    role.sources === 'all' ? 'Vê todo o esquema' : `Vê ${role.sources.length} fontes`,
+  return [
+    role.sources === 'all' ? 'Vê todo o esquema' : `Vê ${role.sources.length} fontes de dados`,
     role.sensitiveFields === 'all'
-      ? 'todos os campos sensíveis'
+      ? 'Todos os campos sensíveis'
       : role.sensitiveFields.length
-        ? `${role.sensitiveFields.length} campos sensíveis`
-        : 'nenhum campo sensível',
-    groups.length ? `publica para ${groups.join(', ')}` : 'não publica',
-    role.canSeeSql ? 'vê SQL' : 'não vê SQL',
+        ? `${role.sensitiveFields.length} campos sensíveis liberados`
+        : 'Nenhum campo sensível',
+    groups.length ? `Publica para ${groups.join(', ')}` : 'Não publica relatórios',
+    role.canSeeSql ? 'Vê o SQL gerado' : 'Não vê o SQL',
   ]
-  return parts.join(' · ')
 }
 
 /** Troca de persona. Existe só para demonstrar permissões. */
-export function UserSwitcher() {
+export function UserSwitcher({ compact = false }: { compact?: boolean }) {
   const { user, switchUser } = useApp()
+  const summary = permissionSummary(user.id)
   return (
-    <div className="flex items-center gap-2">
-      <Tooltip
-        content="Modo demonstração: troque de persona para ver como as permissões mudam a experiência."
-        side="bottom"
+    <div className={compact ? 'min-w-0 flex-1' : 'flex flex-col gap-2'}>
+      <label
+        htmlFor="persona"
+        className={
+          compact ? 'sr-only' : 'text-2xs font-semibold tracking-wider text-sidebar-muted uppercase'
+        }
       >
-        <span
-          tabIndex={0}
-          className="hidden items-center gap-1 rounded-full whitespace-nowrap border border-warning-border bg-warning-soft px-2 py-0.5 text-xs font-semibold text-warning sm:inline-flex"
-        >
-          <FlaskConical aria-hidden className="size-3" />
-          Modo demonstração
-        </span>
-      </Tooltip>
-      <label htmlFor="persona" className="sr-only">
         Persona da demonstração
       </label>
       <Select
         id="persona"
         value={user.id}
-        onChange={(e) => switchUser(e.target.value)}
-        className="h-9 w-auto min-w-0 sm:min-w-56"
+        onChange={switchUser}
+        tone={compact ? 'default' : 'sidebar'}
+        size={compact ? 'sm' : 'md'}
         aria-describedby="persona-summary"
-        options={USERS.map((u) => ({ value: u.id, label: `${u.name} · ${u.title}` }))}
+        options={USERS.map((u) => ({ value: u.id, label: u.name, hint: u.title }))}
       />
-      <span id="persona-summary" className="sr-only">
-        {permissionSummary(user.id)}
-      </span>
+      <ul
+        id="persona-summary"
+        className={compact ? 'sr-only' : 'flex flex-col gap-0.5 text-xs text-sidebar-muted'}
+      >
+        {summary.map((s) => (
+          <li key={s} className="flex gap-1.5">
+            <span aria-hidden className="text-sidebar-border">
+              ›
+            </span>
+            {s}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

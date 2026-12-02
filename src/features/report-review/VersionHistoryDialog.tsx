@@ -1,6 +1,6 @@
-import { CheckCircle2, History, RotateCcw, Sparkles } from 'lucide-react'
+import { CheckCircle2, History, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { Badge, Banner, Button, Dialog, useToast } from '../../design-system'
+import { AiMark, Badge, Banner, Button, Dialog, useToast } from '../../design-system'
 import { formatDateTime } from '../../domain/dates'
 import { lockForUser } from '../../domain/draft'
 import { analyzeImpact } from '../../domain/impact'
@@ -133,7 +133,10 @@ export function VersionHistoryDialog({
                       <span className="text-sm font-semibold text-text">Versão {v.number}</span>
                       {isCurrent && <Badge tone="primary">Atual</Badge>}
                       {v.createdWithAi && (
-                        <Badge tone="ai" icon={<Sparkles />}>
+                        <Badge
+                          tone="ai"
+                          icon={<AiMark label={null} className="h-3.5 px-0.5 text-[9px]" />}
+                        >
                           Criado com IA
                         </Badge>
                       )}

@@ -76,7 +76,14 @@ function ToastCard({ item, onDismiss }: { item: ToastItem; onDismiss: () => void
   return (
     <div
       role="status"
-      className="pointer-events-auto flex items-start gap-3 rounded-lg border border-border bg-surface p-3 shadow-lg animate-fade-in"
+      className={cx(
+        'pointer-events-auto flex items-start gap-3 rounded-md border border-border border-l-[3px] bg-surface p-3 shadow-lg animate-fade-in',
+        item.tone === 'success'
+          ? 'border-l-success'
+          : item.tone === 'danger'
+            ? 'border-l-danger'
+            : 'border-l-primary',
+      )}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}

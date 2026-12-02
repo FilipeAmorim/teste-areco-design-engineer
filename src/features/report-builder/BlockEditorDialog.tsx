@@ -177,7 +177,7 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
               <Select
                 id={id}
                 value={sourceId}
-                onChange={(e) => setSourceId(e.target.value as SourceId)}
+                onChange={(v) => setSourceId(v as SourceId)}
                 options={schema.sources.map((s) => ({ value: s.id, label: s.label }))}
               />
             )}
@@ -188,7 +188,7 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
               <Select
                 id={id}
                 value={fieldId}
-                onChange={(e) => changeField(e.target.value)}
+                onChange={(v) => changeField(v)}
                 options={fieldOptions}
                 aria-describedby={describedBy}
                 aria-invalid={invalid || undefined}
@@ -210,7 +210,7 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
               <Select
                 id={id}
                 value={aggregation}
-                onChange={(e) => setAggregation(e.target.value)}
+                onChange={(v) => setAggregation(v)}
                 aria-describedby={describedBy}
                 options={[
                   { value: '', label: 'Nenhum (valor de cada linha)' },
@@ -243,7 +243,7 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
               <Select
                 id={id}
                 value={direction}
-                onChange={(e) => setDirection(e.target.value as SortDirection)}
+                onChange={(v) => setDirection(v as SortDirection)}
                 options={[
                   { value: 'desc', label: 'Maior → menor (Z → A)' },
                   { value: 'asc', label: 'Menor → maior (A → Z)' },
@@ -260,8 +260,8 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
                 <Select
                   id={id}
                   value={effectiveOperator}
-                  onChange={(e) => {
-                    setOperator(e.target.value as FilterOperator)
+                  onChange={(v) => {
+                    setOperator(v as FilterOperator)
                     setValue('')
                   }}
                   options={operators.map((o) => ({ value: o, label: OPERATOR_LABELS[o] }))}
@@ -275,7 +275,7 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
                     id={id}
                     value={value}
                     placeholder="Escolha um período"
-                    onChange={(e) => setValue(e.target.value)}
+                    onChange={(v) => setValue(v)}
                     aria-describedby={describedBy}
                     aria-invalid={invalid || undefined}
                     options={PERIOD_PRESETS.map((p) => ({
@@ -288,7 +288,7 @@ function BlockEditorForm({ mode, kind, block, user, onClose, onSave }: BlockEdit
                     id={id}
                     value={value}
                     placeholder="Escolha um valor"
-                    onChange={(e) => setValue(e.target.value)}
+                    onChange={(v) => setValue(v)}
                     aria-describedby={describedBy}
                     aria-invalid={invalid || undefined}
                     options={(field.enumValues ?? []).map((v) => ({ value: v, label: v }))}

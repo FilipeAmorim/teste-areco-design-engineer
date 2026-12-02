@@ -1,6 +1,6 @@
-import { ArrowLeft, History, Link2, ShieldCheck, Sparkles } from 'lucide-react'
+import { ArrowLeft, History, Link2, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
-import { Badge, Banner, Button, Tabs, TabPanel } from '../../design-system'
+import { AiMark, Badge, Banner, Button, Tabs, TabPanel } from '../../design-system'
 import { isDraftEmpty, pendingAiBlocks } from '../../domain/draft'
 import { analyzeImpact } from '../../domain/impact'
 import { canEditReport, userName } from '../../domain/permissions'
@@ -58,7 +58,7 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
           <span className="hidden shrink-0 items-center gap-2 md:flex">
             {!report && <Badge>Rascunho novo</Badge>}
             {state.createdWithAi && (
-              <Badge tone="ai" icon={<Sparkles />}>
+              <Badge tone="ai" icon={<AiMark label={null} className="h-3.5 px-0.5 text-[9px]" />}>
                 Com assistente
               </Badge>
             )}
@@ -117,7 +117,7 @@ export function BuilderScreen({ onBack }: { onBack: () => void }) {
       )}
 
       {wide ? (
-        <div className="grid min-h-0 flex-1 grid-cols-[minmax(300px,360px)_minmax(0,1fr)_minmax(0,1.15fr)] grid-rows-[minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(0,1.2fr)] grid-rows-[minmax(0,1fr)]">
           <div className="min-h-0 border-r border-border bg-surface">{panes.conversa}</div>
           <div className="min-h-0 border-r border-border bg-bg">{panes.proposta}</div>
           <div className="min-h-0 bg-surface">{panes.previa}</div>

@@ -51,7 +51,7 @@ describe('App', () => {
 
     expect(await screen.findByText('Relatório salvo')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: /Desfazer/ }))
-    await user.click(screen.getByRole('button', { name: 'Relatórios', current: false }))
+    await user.click(within(screen.getByRole('main')).getByRole('button', { name: 'Relatórios' }))
     expect(
       screen.queryByRole('button', { name: /Pedidos em aberto por cliente \(entrega/ }),
     ).not.toBeInTheDocument()
@@ -97,7 +97,8 @@ describe('App', () => {
   it('trocar para Júlia mostra todos os relatórios', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.selectOptions(screen.getByLabelText('Persona da demonstração'), 'julia')
+    await user.click(screen.getByLabelText('Persona da demonstração'))
+    await user.click(screen.getByRole('option', { name: /Júlia/ }))
     const table = screen.getByRole('table')
     expect(within(table).getByRole('button', { name: 'Receitas por Tipo' })).toBeInTheDocument()
   })

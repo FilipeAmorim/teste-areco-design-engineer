@@ -37,7 +37,7 @@ export function CardHeader({
       <div className="flex min-w-0 items-start gap-2">
         {icon && <span className="mt-0.5 text-muted [&_svg]:size-4">{icon}</span>}
         <div className="min-w-0">
-          <Heading id={id} className="text-sm font-semibold text-text">
+          <Heading id={id} className="text-sm font-semibold tracking-tight text-text">
             {title}
           </Heading>
           {description && <p className="mt-0.5 text-xs text-muted">{description}</p>}

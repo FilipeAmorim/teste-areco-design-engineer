@@ -1,6 +1,6 @@
-import { CheckCheck, Layers, Lock, Pencil, Plus, Sparkles } from 'lucide-react'
+import { CheckCheck, Layers, Lock, PenLine, Plus } from 'lucide-react'
 import { useState } from 'react'
-import { Banner, Button, EmptyState, Select } from '../../design-system'
+import { AiMark, Banner, Button, EmptyState, Select } from '../../design-system'
 import {
   isDraftEmpty,
   lockedBlocks,
@@ -116,10 +116,10 @@ export function ProposalPanel() {
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
         <ul aria-label="Legenda" className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
           <li className="flex items-center gap-1">
-            <Sparkles aria-hidden className="size-3.5 text-ai" /> Sugerido pela IA (a revisar)
+            <AiMark label={null} /> Sugerido pela IA (a revisar)
           </li>
           <li className="flex items-center gap-1">
-            <Pencil aria-hidden className="size-3.5 text-primary" /> Definido por pessoas
+            <PenLine aria-hidden className="size-3.5 text-primary" /> Definido por pessoas
           </li>
           <li className="flex items-center gap-1">
             <Lock aria-hidden className="size-3.5 text-locked" /> Bloqueado (sem acesso)
@@ -225,9 +225,7 @@ export function ProposalPanel() {
                       id="limit"
                       value={limitValue}
                       disabled={busy}
-                      onChange={(e) =>
-                        builder.setLimit(e.target.value ? Number(e.target.value) : null)
-                      }
+                      onChange={(v) => builder.setLimit(v ? Number(v) : null)}
                       options={limitOptions}
                       className="h-8 w-36"
                     />

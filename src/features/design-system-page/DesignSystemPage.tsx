@@ -1,4 +1,4 @@
-import { Check, Pencil, Plus, Sparkles, Trash2, X } from 'lucide-react'
+import { Check, MessageSquareText, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
   Badge,
@@ -100,11 +100,15 @@ export function DesignSystemPage() {
   const { toast } = useToast()
   const [dialogOpen, setDialogOpen] = useState(false)
   const [tab, setTab] = useState<'a' | 'b' | 'c'>('a')
+  const [choice, setChoice] = useState('a')
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       <div>
-        <h1 className="text-2xl font-semibold text-text">Design system</h1>
+        <p className="text-2xs font-semibold tracking-wider text-muted uppercase">
+          Referência · Tokens e componentes
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text">Design system</h1>
         <p className="mt-1 max-w-3xl text-sm text-muted">
           Tokens em CSS variables (
           <code className="font-mono text-xs">src/design-system/tokens.css</code>), mapeados no
@@ -180,7 +184,7 @@ export function DesignSystemPage() {
           <Button variant="primary">Primário</Button>
           <Button>Secundário</Button>
           <Button variant="ghost">Fantasma</Button>
-          <Button variant="ai" icon={<Sparkles />}>
+          <Button variant="ai" icon={<MessageSquareText />}>
             Ação da IA
           </Button>
           <Button variant="danger" icon={<Trash2 />}>
@@ -266,6 +270,8 @@ export function DesignSystemPage() {
             {({ id }) => (
               <Select
                 id={id}
+                value={choice}
+                onChange={setChoice}
                 options={[
                   { value: 'a', label: 'Opção A' },
                   { value: 'b', label: 'Opção B' },

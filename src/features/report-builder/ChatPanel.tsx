@@ -1,66 +1,99 @@
-import {
-  AlertTriangle,
-  MessageSquareText,
-  RotateCcw,
-  Send,
-  ShieldAlert,
-  Sparkles,
-} from 'lucide-react'
+import { ArrowRight, CornerDownLeft, RotateCcw } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { examplePrompts } from '../../agent/scenarios'
-import { Badge, Button, cx, SkeletonLines, Textarea } from '../../design-system'
+import type { AgentOption } from '../../agent/types'
+import { AiMark, Badge, Button, cx, SkeletonLines } from '../../design-system'
 import type { ChatMessage } from '../../state/builder'
 import { useBuilder } from './builderContext'
 
-function AgentAvatar({ tone = 'ai' }: { tone?: 'ai' | 'danger' | 'warning' }) {
+/** Lista de opções clicáveis (exemplos, perguntas do agente, sugestões após recusa). */
+function OptionList({
+  options,
+  onPick,
+  disabled,
+}: {
+  options: AgentOption[]
+  onPick: (prompt: string) => void
+  disabled: boolean
+}) {
   return (
-    <span
-      aria-hidden
-      className={cx(
-        'flex size-7 shrink-0 items-center justify-center rounded-full border [&_svg]:size-3.5',
-        tone === 'ai' && 'border-ai-border bg-ai-soft text-ai',
-        tone === 'danger' && 'border-danger-border bg-danger-soft text-danger',
-        tone === 'warning' && 'border-warning-border bg-warning-soft text-warning',
-      )}
-    >
-      {tone === 'danger' ? <AlertTriangle /> : tone === 'warning' ? <ShieldAlert /> : <Sparkles />}
-    </span>
+    <ol className="mt-2 flex flex-col overflow-hidden rounded-md border border-border bg-surface">
+      {options.map((o, i) => (
+        <li key={o.prompt} className="border-b border-border last:border-0">
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => onPick(o.prompt)}
+            className="group flex w-full items-start gap-2.5 px-3 py-2 text-left text-sm text-text transition-colors hover:bg-primary-soft disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <span aria-hidden className="mt-px w-4 shrink-0 font-mono text-xs text-muted">
+              {i + 1}
+            </span>
+            <span className="flex-1">{o.label}</span>
+            <ArrowRight
+              aria-hidden
+              className="mt-0.5 size-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+            />
+          </button>
+        </li>
+      ))}
+    </ol>
   )
+}
+
+const KIND_TAG: Partial<
+  Record<NonNullable<ChatMessage['kind']>, { text: string; className: string }>
+> = {
+  refusal: { text: 'Recusado', className: 'bg-warning text-inverse' },
+  error: { text: 'Falha', className: 'bg-danger text-inverse' },
+  question: { text: 'Pergunta', className: 'bg-primary text-inverse' },
 }
 
 function Message({
   message,
-  onOption,
-  onRetry,
+  onPick,
   disabled,
 }: {
   message: ChatMessage
-  onOption: (prompt: string) => void
-  onRetry: (prompt: string) => void
+  onPick: (prompt: string) => void
   disabled: boolean
 }) {
   if (message.role === 'user') {
     return (
-      <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-lg rounded-br-sm bg-primary px-3 py-2 text-sm text-inverse">
-          <span className="sr-only">Você disse: </span>
+      <article className="ml-8 animate-fade-in rounded-md border border-border bg-surface-muted px-3 py-2">
+        <p className="text-2xs font-semibold tracking-wider text-muted uppercase">Você</p>
+        <p className="mt-0.5 text-sm text-text">
+          <span className="sr-only">disse: </span>
           {message.text}
         </p>
-      </div>
+      </article>
     )
   }
-  const tone = message.kind === 'error' ? 'danger' : message.kind === 'refusal' ? 'warning' : 'ai'
+  const tag = message.kind ? KIND_TAG[message.kind] : undefined
+  const stripe =
+    message.kind === 'error'
+      ? 'before:bg-danger'
+      : message.kind === 'refusal'
+        ? 'before:bg-warning'
+        : 'before:bg-ai'
   return (
-    <div className="flex items-start gap-2">
-      <AgentAvatar tone={tone} />
-      <div
-        className={cx(
-          'max-w-[90%] min-w-0 rounded-lg rounded-tl-sm border px-3 py-2 text-sm text-text',
-          tone === 'ai' && 'border-ai-border bg-surface',
-          tone === 'danger' && 'border-danger-border bg-danger-soft',
-          tone === 'warning' && 'border-warning-border bg-warning-soft',
+    <article
+      className={cx(
+        'relative animate-fade-in pl-3.5',
+        "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-full before:content-['']",
+        stripe,
+      )}
+    >
+      <p className="flex items-center gap-2 text-2xs font-semibold tracking-wider text-muted uppercase">
+        <AiMark label={null} />
+        Assistente
+        {tag && (
+          <span className={cx('rounded-sm px-1.5 py-px tracking-wide', tag.className)}>
+            {tag.text}
+          </span>
         )}
-      >
+      </p>
+      <p className="mt-1 text-sm text-text">
         <span className="sr-only">
           {message.kind === 'error'
             ? 'Erro do assistente: '
@@ -68,35 +101,23 @@ function Message({
               ? 'O assistente recusou: '
               : 'Assistente: '}
         </span>
-        <p>{message.text}</p>
-        {message.options && message.options.length > 0 && (
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {message.options.map((o) => (
-              <Button
-                key={o.prompt}
-                size="sm"
-                wrap
-                disabled={disabled}
-                onClick={() => onOption(o.prompt)}
-              >
-                {o.label}
-              </Button>
-            ))}
-          </div>
-        )}
-        {message.retryPrompt && (
-          <Button
-            className="mt-2"
-            size="sm"
-            icon={<RotateCcw />}
-            disabled={disabled}
-            onClick={() => onRetry(message.retryPrompt as string)}
-          >
-            Tentar novamente
-          </Button>
-        )}
-      </div>
-    </div>
+        {message.text}
+      </p>
+      {message.options && message.options.length > 0 && (
+        <OptionList options={message.options} onPick={onPick} disabled={disabled} />
+      )}
+      {message.retryPrompt && (
+        <Button
+          className="mt-2"
+          size="sm"
+          icon={<RotateCcw />}
+          disabled={disabled}
+          onClick={() => onPick(message.retryPrompt as string)}
+        >
+          Tentar novamente
+        </Button>
+      )}
+    </article>
   )
 }
 
@@ -108,7 +129,9 @@ export function ChatPanel() {
 
   useEffect(() => {
     const el = listRef.current
-    if (el) el.scrollTop = el.scrollHeight
+    if (!el) return
+    if (typeof el.scrollTo === 'function') el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    else el.scrollTop = el.scrollHeight
   }, [state.messages.length, thinking])
 
   const submit = (e?: FormEvent) => {
@@ -125,16 +148,15 @@ export function ChatPanel() {
     }
   }
 
+  const pick = (prompt: string) => void send(prompt)
+
   return (
     <section aria-labelledby="chat-title" className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-        <h2 id="chat-title" className="flex items-center gap-2 text-sm font-semibold text-text">
-          <MessageSquareText aria-hidden className="size-4 text-muted" />
+        <h2 id="chat-title" className="text-sm font-semibold tracking-tight text-text">
           Conversa
         </h2>
-        <Badge tone="ai" icon={<Sparkles />}>
-          Assistente simulado
-        </Badge>
+        <Badge>Assistente simulado</Badge>
       </div>
 
       <div
@@ -143,83 +165,74 @@ export function ChatPanel() {
         aria-live="polite"
         aria-label="Mensagens da conversa"
         aria-busy={thinking}
-        className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4"
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4"
       >
         {state.messages.length === 0 && (
-          <div className="flex flex-col gap-3">
-            <div className="flex items-start gap-2">
-              <AgentAvatar />
-              <div className="rounded-lg rounded-tl-sm border border-ai-border bg-surface px-3 py-2 text-sm text-text">
-                <p>
-                  Descreva o relatório que você precisa, com suas palavras. Eu proponho a consulta
-                  em blocos, você revisa cada um, vê a prévia e decide se salva.
-                </p>
-              </div>
-            </div>
-            <p className="text-xs font-medium text-muted">Experimente um exemplo:</p>
-            <div className="flex flex-col gap-1.5">
-              {examplePrompts().map((ex) => (
-                <button
-                  key={ex.prompt}
-                  type="button"
-                  onClick={() => void send(ex.prompt)}
-                  disabled={thinking}
-                  className="rounded-md border border-border bg-surface px-3 py-2 text-left text-sm text-text hover:border-ai-border hover:bg-ai-soft"
-                >
-                  “{ex.label}”
-                </button>
-              ))}
-            </div>
+          <div className="flex flex-col gap-1">
+            <p className="text-sm text-text">
+              Descreva o relatório com suas palavras. A proposta aparece em blocos ao lado: você
+              revisa cada um, confere a prévia e decide se salva.
+            </p>
+            <p className="mt-3 text-2xs font-semibold tracking-wider text-muted uppercase">
+              Comece por um exemplo
+            </p>
+            <OptionList options={examplePrompts()} onPick={pick} disabled={thinking} />
           </div>
         )}
         {state.messages.map((m) => (
-          <Message
-            key={m.id}
-            message={m}
-            onOption={(p) => void send(p)}
-            onRetry={(p) => void send(p)}
-            disabled={thinking}
-          />
+          <Message key={m.id} message={m} onPick={pick} disabled={thinking} />
         ))}
         {thinking && (
-          <div className="flex items-start gap-2">
-            <AgentAvatar />
-            <div className="w-3/4 rounded-lg rounded-tl-sm border border-ai-border bg-surface px-3 py-3">
-              <span className="sr-only">O assistente está analisando o pedido…</span>
-              <SkeletonLines lines={3} />
-            </div>
+          <div
+            className={cx(
+              'relative pl-3.5',
+              "before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:animate-pulse-soft before:rounded-full before:bg-ai before:content-['']",
+            )}
+          >
+            <p className="flex items-center gap-2 text-2xs font-semibold tracking-wider text-muted uppercase">
+              <AiMark label={null} />
+              Assistente · analisando o pedido
+            </p>
+            <span className="sr-only">O assistente está analisando o pedido…</span>
+            <SkeletonLines lines={3} className="mt-2 w-4/5" />
           </div>
         )}
       </div>
 
-      <form onSubmit={submit} className="border-t border-border p-3">
-        <label htmlFor="prompt" className="mb-1.5 block text-sm font-medium text-text">
+      <form onSubmit={submit} className="border-t border-border bg-surface-muted p-3">
+        <label htmlFor="prompt" className="sr-only">
           Descreva o relatório
         </label>
-        <div className="flex items-end gap-2">
-          <Textarea
+        <div className="rounded-md border border-border-strong bg-surface transition-colors focus-within:border-primary">
+          <textarea
             id="prompt"
             rows={2}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Ex.: pedidos em aberto por cliente com entrega este mês"
-            className="min-h-16"
+            placeholder="Descreva o relatório. Ex.: pedidos em aberto por cliente com entrega este mês"
+            className="block min-h-14 w-full resize-none bg-transparent px-3 py-2 text-sm text-text placeholder:text-muted focus-visible:outline-none"
             aria-describedby="prompt-hint"
           />
-          <Button
-            type="submit"
-            variant="ai"
-            icon={<Send />}
-            disabled={!text.trim() || thinking}
-            aria-label="Enviar pedido ao assistente"
-          >
-            <span className="hidden xl:inline">Enviar</span>
-          </Button>
+          <div className="flex items-center justify-between gap-2 border-t border-border px-2 py-1.5">
+            <p id="prompt-hint" className="flex items-center gap-1 text-2xs text-muted">
+              <CornerDownLeft aria-hidden className="size-3" />
+              Enter envia · Shift+Enter quebra linha
+            </p>
+            <Button
+              type="submit"
+              size="sm"
+              variant="primary"
+              disabled={!text.trim() || thinking}
+              aria-label="Enviar pedido ao assistente"
+            >
+              Enviar
+            </Button>
+          </div>
         </div>
-        <p id="prompt-hint" className="mt-1.5 text-xs text-muted">
-          Enter envia, Shift+Enter quebra linha. O assistente vê só os nomes dos campos que você
-          pode acessar (nunca os dados) e não salva nem publica nada.
+        <p className="mt-2 text-2xs text-muted">
+          O assistente vê só os nomes dos campos que você pode acessar (nunca os dados) e não salva
+          nem publica nada.
         </p>
       </form>
     </section>

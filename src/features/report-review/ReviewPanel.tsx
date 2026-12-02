@@ -1,6 +1,7 @@
-import { Globe2, Info, Lock, Save, Sparkles, User as UserIcon } from 'lucide-react'
+import { Globe2, Info, Lock, Save, User as UserIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import {
+  AiMark,
   Badge,
   Banner,
   Button,
@@ -232,7 +233,7 @@ export function ReviewPanel({
       {(low.length > 0 || otherPending.length > 0) && (
         <section aria-labelledby="review-ai" className="flex flex-col gap-2">
           <h3 id="review-ai" className="flex items-center gap-2 text-sm font-semibold text-text">
-            <Sparkles aria-hidden className="size-4 text-ai" />
+            <AiMark label={null} />
             Sugestões da IA ainda não revisadas
           </h3>
           {low.length > 0 && (
@@ -312,7 +313,7 @@ export function ReviewPanel({
             <Select
               id={id}
               value={module}
-              onChange={(e) => setModule(e.target.value)}
+              onChange={(v) => setModule(v)}
               options={modules.map((m) => ({ value: m, label: m }))}
             />
           )}
@@ -365,7 +366,7 @@ export function ReviewPanel({
               <Select
                 id={id}
                 value={group}
-                onChange={(e) => setGroup(e.target.value)}
+                onChange={(v) => setGroup(v)}
                 options={groups.map((g) => ({ value: g, label: g }))}
                 className="max-w-xs"
               />

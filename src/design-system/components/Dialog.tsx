@@ -3,6 +3,7 @@ import { useEffect, useId, useLayoutEffect, useRef, type ReactNode, type RefObje
 import { createPortal } from 'react-dom'
 import { cx } from './cx'
 import { IconButton } from './IconButton'
+import { usePresence } from './usePresence'
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
@@ -48,6 +49,9 @@ export function Dialog({
   const descId = useId()
   const stackId = useId()
   const panelRef = useRef<HTMLDivElement>(null)
+  const drawer = variant === 'drawer'
+  // Mantém o diálogo na tela durante a animação de saída.
+  const { mounted, closing } = usePresence(open, drawer ? 200 : 150)
   const onCloseRef = useRef(onClose)
   useLayoutEffect(() => {
     onCloseRef.current = onClose
@@ -98,12 +102,21 @@ export function Dialog({
     }
   }, [open, initialFocus, stackId])
 
-  if (!open) return null
+  if (!mounted) return null
 
-  const drawer = variant === 'drawer'
   return createPortal(
-    <div className="fixed inset-0 z-40 flex">
-      <div className="absolute inset-0 bg-overlay" aria-hidden onClick={onClose} />
+    <div
+      className={cx('fixed inset-0 z-40 flex', closing && 'pointer-events-none')}
+      inert={closing || undefined}
+    >
+      <div
+        className={cx(
+          'absolute inset-0 bg-overlay',
+          closing ? 'animate-overlay-out' : 'animate-overlay-in',
+        )}
+        aria-hidden
+        onClick={onClose}
+      />
       <div
         ref={panelRef}
         role={role}
@@ -112,19 +125,23 @@ export function Dialog({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cx(
-          'relative z-10 flex max-h-full w-full flex-col bg-surface shadow-lg animate-fade-in',
+          'relative z-10 flex max-h-full w-full flex-col bg-surface shadow-lg',
           drawer
-            ? 'ml-auto h-full max-w-xl border-l border-border'
+            ? cx(
+                'ml-auto h-full max-w-xl border-l border-border',
+                closing ? 'animate-drawer-out' : 'animate-drawer-in',
+              )
             : cx(
-                'm-auto max-h-[90vh] rounded-xl border border-border',
+                'm-auto max-h-[90vh] rounded-lg border border-border',
                 SIZES[size],
                 'mx-4 sm:mx-auto',
+                closing ? 'animate-dialog-out' : 'animate-dialog-in',
               ),
         )}
       >
         <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-lg font-semibold text-text">
+          <div className="min-w-0 border-l-2 border-primary pl-3">
+            <h2 id={titleId} className="text-lg font-semibold tracking-tight text-text">
               {title}
             </h2>
             {description && (
@@ -137,7 +154,7 @@ export function Dialog({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
-          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border px-5 py-3">
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-surface-muted px-5 py-3">
             {footer}
           </div>
         )}

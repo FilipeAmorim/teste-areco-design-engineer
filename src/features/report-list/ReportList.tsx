@@ -1,6 +1,7 @@
-import { Globe2, Link2, Lock, Plus, Search, Sparkles, User as UserIcon } from 'lucide-react'
+import { Globe2, Link2, Lock, Plus, Search, User as UserIcon } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import {
+  AiMark,
   Badge,
   Button,
   Card,
@@ -82,7 +83,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
             </Badge>
           )}
           {r.createdWithAi && (
-            <Badge tone="ai" icon={<Sparkles />}>
+            <Badge tone="ai" icon={<AiMark label={null} className="h-3.5 px-0.5 text-[9px]" />}>
               Criado com IA
             </Badge>
           )}
@@ -120,13 +121,16 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-text">Relatórios</h1>
+          <p className="text-2xs font-semibold tracking-wider text-muted uppercase">
+            Vendas e operações · Consultas
+          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text">Relatórios</h1>
           <p className="mt-1 text-sm text-muted">
             Distribuidora Horizonte Ltda. (empresa fictícia) · {reports.length} relatórios
             disponíveis para {user.name}
           </p>
         </div>
-        <Button variant="primary" icon={<Sparkles />} onClick={onNew}>
+        <Button variant="primary" icon={<Plus />} onClick={onNew}>
           Novo relatório com assistente
         </Button>
       </div>
@@ -156,7 +160,7 @@ export function ReportList({ onNew, onOpen }: ReportListProps) {
               <Select
                 id={id}
                 value={module}
-                onChange={(e) => setModule(e.target.value)}
+                onChange={(v) => setModule(v)}
                 options={[
                   { value: '', label: 'Todos os módulos' },
                   ...modules.map((m) => ({ value: m, label: m })),

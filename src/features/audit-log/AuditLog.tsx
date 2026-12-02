@@ -73,14 +73,17 @@ export function AuditLog() {
     {
       key: 'description',
       header: 'Descrição',
-      render: (e) => <span className="text-sm">{e.description}</span>,
+      render: (e) => <span className="block min-w-72 text-sm">{e.description}</span>,
     },
   ]
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 p-4 sm:p-6">
       <div>
-        <h1 className="text-2xl font-semibold text-text">Auditoria</h1>
+        <p className="text-2xs font-semibold tracking-wider text-muted uppercase">
+          Segurança · Registro de eventos
+        </p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-text">Auditoria</h1>
         <p className="mt-1 text-sm text-muted">
           Tudo o que a IA propôs e tudo o que as pessoas decidiram. Ações da consultora de
           implantação aparecem em destaque.
@@ -93,7 +96,7 @@ export function AuditLog() {
               <Select
                 id={id}
                 value={person}
-                onChange={(e) => setPerson(e.target.value)}
+                onChange={(v) => setPerson(v)}
                 options={[
                   { value: '', label: 'Todas as pessoas' },
                   ...USERS.map((u) => ({ value: u.id, label: u.name })),
@@ -106,7 +109,7 @@ export function AuditLog() {
               <Select
                 id={id}
                 value={type}
-                onChange={(e) => setType(e.target.value)}
+                onChange={(v) => setType(v)}
                 options={[
                   { value: '', label: 'Todos os eventos' },
                   ...(Object.keys(AUDIT_LABELS) as AuditType[]).map((t) => ({
