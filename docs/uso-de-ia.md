@@ -28,7 +28,11 @@ A partir de um prompt com o problema, a proposta, a divisão Pessoa × IA, a sta
 | Os botões de opção da resposta de recusa saíam da borda do balão do chat.                                                                                                     | Na revisão visual da recusa a "apaga os pedidos cancelados".                                 | Quebra de linha e largura máxima nos botões de opção. É um detalhe, mas justamente na mensagem que explica um limite de segurança.                                                                                                 |
 | O roteiro de vídeo gerado tinha 17 passos para 10 minutos.                                                                                                                    | Ao planejar a gravação.                                                                      | Reduzi para 6 blocos focados no problema, no caminho feliz, na segurança e na divisão Pessoa × IA. O roteiro completo continua no README.                                                                                          |
 
-Além disso, durante a própria execução, o Claude Code encontrou e corrigiu sozinho alguns problemas, registrados no `RELATORIO_IMPLEMENTACAO.md`: a validação do SQL tratava `--` dentro de textos como comentário, o Desfazer usava uma versão antiga do estado (closure) e a página inteira do construtor rolava em vez de cada área. Esses foram corrigidos pela ferramenta, não por mim.
+Além disso, durante a própria execução, o Claude Code encontrou e corrigiu sozinho três problemas. Esses foram corrigidos pela ferramenta, não por mim:
+
+- **`--` dentro de textos na validação do SQL:** a checagem de "somente leitura" tratava `--` dentro de um valor de filtro como início de comentário, e um valor malicioso quebrava a análise. Passou a ler o SQL caractere a caractere, respeitando os textos.
+- **Closure antiga no Desfazer:** o botão Desfazer do aviso guardava uma versão antiga do estado e não encontrava a ação a desfazer. Passou a ler sempre o estado mais recente.
+- **Rolagem do construtor:** a página inteira rolava em vez de cada uma das três áreas, e a conversa sumia da tela. O layout passou a ter altura fixa, com rolagem própria em cada área.
 
 ## O que não deleguei à IA
 
