@@ -67,14 +67,11 @@ function Sidebar({
   screen,
   go,
   collapsed,
-  animate,
   onToggle,
 }: {
   screen: Screen
   go: (s: Screen) => void
   collapsed: boolean
-  /** Anima a largura só quando a pessoa alterna o menu (evita deslocar a tela ao navegar). */
-  animate: boolean
   onToggle: () => void
 }) {
   const { user } = useApp()
@@ -82,7 +79,8 @@ function Sidebar({
     <aside
       className={cx(
         'flex shrink-0 flex-col overflow-hidden bg-sidebar text-sidebar-text',
-        animate && 'transition-[width] duration-(--duration-slow) ease-standard',
+        // só a pessoa alterna o menu, então a animação é sempre resposta ao clique dela
+        'transition-[width] duration-(--duration-slow) ease-standard',
         collapsed ? 'w-16' : 'w-60',
       )}
     >
@@ -226,9 +224,9 @@ function TopBar({ screen, go }: { screen: Screen; go: (s: Screen) => void }) {
 function Shell() {
   const [screen, setScreen] = useState<Screen>('list')
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null)
-  // O menu se recolhe sozinho no construtor (que precisa de largura); a pessoa pode alternar.
-  const [menuPref, setMenuPref] = useState<{ screen: Screen; collapsed: boolean } | null>(null)
-  const collapsed = menuPref?.screen === screen ? menuPref.collapsed : screen === 'builder'
+  // O menu só muda quando a pessoa clica em Recolher/Expandir, e a escolha vale para todas
+  // as telas. Trocar de tela nunca mexe no menu (nada "pula" ao navegar).
+  const [collapsed, setCollapsed] = useState(false)
   const builder = useBuilder()
   const wide = useMediaQuery('(min-width: 1024px)')
   const { draft, baseDraft } = builder.state
@@ -271,8 +269,7 @@ function Shell() {
           screen={screen}
           go={go}
           collapsed={collapsed}
-          animate={menuPref?.screen === screen}
-          onToggle={() => setMenuPref({ screen, collapsed: !collapsed })}
+          onToggle={() => setCollapsed((c) => !c)}
         />
       ) : (
         <TopBar screen={screen} go={go} />
